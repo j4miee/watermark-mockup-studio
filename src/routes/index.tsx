@@ -6,9 +6,9 @@ import { scenes } from "@/components/mockup-data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Vista — art-directed PSD mockups for designers" },
+      { title: "Plinth — art-directed PSD mockups for designers" },
       { name: "description", content: "Hard light, blank objects, layered PSDs. Art-directed mockups for designers and creative studios — try your logo in the browser." },
-      { property: "og:title", content: "Vista — art-directed PSD mockups" },
+      { property: "og:title", content: "Plinth — art-directed PSD mockups" },
       { property: "og:description", content: "Art-directed PSD mockups for designers and creative studios." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,7 +37,7 @@ function ScrollWords() {
   }, []);
   return (
     <p ref={ref} className="max-w-5xl text-4xl font-medium leading-[1.1] tracking-tight md:text-6xl">
-      <span className="font-serif italic">Vista</span>{" "}
+      <span className="font-serif italic">Plinth</span>{" "}
       {ABOUT.map((w, i) => <span key={i} className="scroll-word">{w} </span>)}
     </p>
   );
@@ -48,7 +48,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 mix-blend-difference text-background md:px-10">
-        <a href="#top" className="font-serif text-2xl italic">Vista</a>
+        <a href="#top" className="font-serif text-2xl italic">Plinth</a>
         <nav className="flex gap-6 text-sm">
           <a href="#catalogue" className="hover:opacity-60">Catalogue</a>
           <a href="#studio" className="hover:opacity-60">Try your logo</a>
@@ -121,8 +121,8 @@ function Index() {
       </section>
 
       <footer className="overflow-hidden px-6 pt-16 md:px-10">
-        <div className="flex justify-between text-xs text-muted-foreground"><span>© 2026 Vista Studio</span><span>Made for people who care how work is seen.</span></div>
-        <p className="mt-6 font-serif text-[28vw] italic leading-[0.75] tracking-tight">Vista</p>
+        <div className="flex justify-between text-xs text-muted-foreground"><span>© 2026 Plinth Studio</span><span>Made for people who care how work is seen.</span></div>
+        <p className="mt-6 font-serif text-[28vw] italic leading-[0.75] tracking-tight">Plinth</p>
       </footer>
     </div>
   );

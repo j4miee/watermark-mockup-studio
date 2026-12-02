@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { scenes, type Scene } from "./mockup-data";
 
-const MARK = "VISTA · PREVIEW";
+const MARK = "PLINTH · PREVIEW";
 
 export function LogoStudio() {
   const [scene, setScene] = useState<Scene>(scenes[0]!);
@@ -40,7 +40,7 @@ export function LogoStudio() {
       for (let x = -c.width; x < c.width; x += c.width / 2.4) ctx.fillText(MARK, x + ((y / 10) % 200), y);
     ctx.restore();
     const a = document.createElement("a");
-    a.download = `vista-${scene.id}-preview.jpg`;
+    a.download = `plinth-${scene.id}-preview.jpg`;
     a.href = c.toDataURL("image/jpeg", 0.85);
     a.click();
   };

@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Vista — art-directed PSD mockups" },
+      { title: "Plinth — art-directed PSD mockups" },
       { name: "description", content: "Art-directed PSD mockups for designers and creative studios." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Vista — art-directed PSD mockups" },
+      { property: "og:title", content: "Plinth — art-directed PSD mockups" },
       { property: "og:description", content: "Art-directed PSD mockups for designers and creative studios." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
