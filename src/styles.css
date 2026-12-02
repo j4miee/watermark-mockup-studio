@@ -154,3 +154,17 @@
     color: var(--color-foreground);
   }
 }
+
+@theme inline {
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+:root { --background: oklch(0.99 0 0); --foreground: oklch(0.14 0 0); --primary: oklch(0.14 0 0); --primary-foreground: oklch(0.99 0 0); --muted: oklch(0.955 0 0); --muted-foreground: oklch(0.5 0 0); --border: oklch(0.9 0 0); --radius: 0.25rem; }
+body { font-family: var(--font-sans); letter-spacing: -0.01em; }
+@keyframes word-in { from { opacity: 0; transform: translateY(0.4em); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pill-in { from { width: 0; opacity: 0; } to { opacity: 1; } }
+@utility word-reveal { display: inline-block; opacity: 0; animation: word-in 0.7s cubic-bezier(.2,.7,.2,1) forwards; }
+@utility fade-up { opacity: 0; animation: word-in 0.9s cubic-bezier(.2,.7,.2,1) forwards; }
+.scroll-word { opacity: 0.12; transition: opacity 0.5s ease; }
+.scroll-word.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .word-reveal, .fade-up { animation: none; opacity: 1; } .scroll-word { opacity: 1; } }

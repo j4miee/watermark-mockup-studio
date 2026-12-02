@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Logo preview watermark is applied both on screen and in the downloaded canvas (src/components/LogoStudio.tsx); why: previews must never yield a clean file.
