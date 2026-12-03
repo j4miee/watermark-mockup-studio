@@ -112,7 +112,7 @@ function Index() {
       </section>
 
       <section id="licence" className="grid gap-10 px-6 py-24 md:grid-cols-3 md:px-10">
-        {[["Free", "Personal and commercial use. Credit appreciated, never required."], ["Premium", "Unlimited client projects. One seat per licence."], ["Studio", "Up to 10 seats and every future scene. €240 / year."]].map(([t, d]) => (
+        {[["Free", "Personal and commercial use. Credit appreciated, never required."], ["Premium", "Unlimited client projects. One seat per licence."], ["Studio", "Up to 10 seats and every future scene. £240 / year."]].map(([t, d]) => (
           <div key={t} className="border-t border-foreground pt-6">
             <h3 className="font-serif text-3xl italic">{t}</h3>
             <p className="mt-3 max-w-xs text-sm text-muted-foreground">{d}</p>
