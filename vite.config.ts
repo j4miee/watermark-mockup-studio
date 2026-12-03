@@ -7,16 +7,19 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import netlify from "@netlify/vite-plugin-tanstack-start";
 
 // Netlify sets NETLIFY=true during its builds. There the Netlify adapter replaces the
 // Cloudflare Nitro target; Lovable preview and publishing keep their default setup.
 const isNetlify = process.env["NETLIFY"] === "true" || process.env["DEPLOY_TARGET"] === "netlify";
+// Loaded only for Netlify builds: importing it touches globals that break the Lovable dev server.
+const netlifyPlugins = isNetlify
+  ? [(await import("@netlify/vite-plugin-tanstack-start")).default()]
+  : [];
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     server: { entry: "server" },
   },
-  ...(isNetlify ? { nitro: false as const, plugins: [netlify()] } : {}),
+  ...(isNetlify ? { nitro: false as const, plugins: netlifyPlugins } : {}),
 });
