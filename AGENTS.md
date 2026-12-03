@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Logo preview watermark is applied both on screen and in the downloaded canvas (src/components/LogoStudio.tsx); why: previews must never yield a clean file.
+- Netlify deploys: vite.config.ts swaps Nitro for @netlify/vite-plugin-tanstack-start only when NETLIFY=true (or DEPLOY_TARGET=netlify); why: Lovable publishing still needs its Cloudflare target.
