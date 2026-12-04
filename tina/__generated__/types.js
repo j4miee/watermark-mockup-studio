@@ -137,7 +137,7 @@ const generateRequester = (client) => {
 export const ExperimentalGetTinaClient = () => getSdk(
   generateRequester(
     createClient({
-      url: "https://content.tinajs.io/4.1/content/57969612-dd8e-4586-82a6-d1421ace1ca8/github/main",
+      url: "https://content.tinajs.io/4.1/content/57969612-dd8e-4586-82a6-d1421ace1ca8/github/work/tina-cms-setup",
       queries
     })
   )

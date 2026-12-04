@@ -1,6 +1,6 @@
 // tina/config.ts
 import { defineConfig } from "tinacms";
-var branch = process.env.HEAD || process.env.TINA_BRANCH || "main";
+var branch = process.env.HEAD || process.env.TINA_BRANCH || "work/tina-cms-setup";
 var config_default = defineConfig({
   branch,
   clientId: process.env.NEXT_PUBLIC_TINA_CLIENT_ID || "57969612-dd8e-4586-82a6-d1421ace1ca8",
