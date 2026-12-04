@@ -26,11 +26,6 @@ jobs:
       - name: Install dependencies and update lockfile
         run: bun install
 
-      - name: Compile Tina schema and generated types
-        run: |
-          bun run tina:compile
-          bun run tina:types
-
       - name: Build the site
         run: bun run build
 
