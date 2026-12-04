@@ -9,9 +9,9 @@ import { siteQuery, siteVariables } from "@/lib/tina-site-query";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Plinth — art-directed PSD mockups for designers" },
+      { title: "Exhibi — art-directed PSD mockups for designers" },
       { name: "description", content: "Art-directed, high-resolution PSD mockups for independent designers and creative studios. Explore the catalogue and preview your identity in the scene." },
-      { property: "og:title", content: "Plinth — art-directed PSD mockups" },
+      { property: "og:title", content: "Exhibi — art-directed PSD mockups" },
       { property: "og:description", content: "Art-directed PSD mockups for designers and creative studios." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -127,7 +127,7 @@ function Index() {
         <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {filteredScenes.map((s, i) => (
             <article key={s.id} className="group min-w-0">
-              <a href="#studio" onClick={() => window.dispatchEvent(new CustomEvent("plinth:select-scene", { detail: s.id }))} className="block">
+              <a href="#studio" onClick={() => window.dispatchEvent(new CustomEvent("exhibi:select-scene", { detail: s.id }))} className="block">
                 <div className="catalogue-image relative aspect-[4/5] overflow-hidden bg-muted">
                   <img src={s.src} alt={s.title + " art-directed PSD mockup"} loading="lazy" className="h-full w-full object-cover transition duration-[1.1s] ease-out group-hover:scale-[1.045]" />
                   <span className="absolute left-4 top-4 bg-background/90 px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] text-foreground backdrop-blur">{s.tag}</span>
