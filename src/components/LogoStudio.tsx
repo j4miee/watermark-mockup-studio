@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { scenes, type Scene } from "./mockup-data";
 
-const MARK = "PLINTH · PREVIEW";
+const MARK = "EXHIBI · PREVIEW";
 
 export function LogoStudio() {
   const [scene, setScene] = useState<Scene>(scenes[0]!);
@@ -16,8 +16,8 @@ export function LogoStudio() {
       const next = scenes.find((item) => item.id === id);
       if (next) setScene(next);
     };
-    window.addEventListener("plinth:select-scene", selectScene);
-    return () => window.removeEventListener("plinth:select-scene", selectScene);
+    window.addEventListener("exhibi:select-scene", selectScene);
+    return () => window.removeEventListener("exhibi:select-scene", selectScene);
   }, []);
 
   const onFile = (f: File | undefined) => {
@@ -65,7 +65,7 @@ export function LogoStudio() {
       }
       ctx.restore();
       const anchor = document.createElement("a");
-      anchor.download = `plinth-${scene.id}-preview.jpg`;
+      anchor.download = `exhibi-${scene.id}-preview.jpg`;
       anchor.href = canvas.toDataURL("image/jpeg", 0.88);
       anchor.click();
     } catch (error) {
