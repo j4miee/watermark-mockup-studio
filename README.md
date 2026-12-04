@@ -25,5 +25,4 @@ npm i
 npm run dev
 ```
 
-
-<!-- TinaCMS hosted build verification: 2026-12-04 -->
+<!-- TinaCloud branch registration verified; retry hosted build. -->
