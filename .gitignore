@@ -31,3 +31,7 @@ dist-ssr
 *.sln
 *.sw?
 .netlify
+
+# TinaCMS generated files contain build-time credentials and are regenerated during builds
+tina/__generated__/client.ts
+tina/__generated__/.cache/

@@ -1,0 +1,51 @@
+name: Prepare TinaCMS
+
+on:
+  push:
+    branches:
+      - work/tina-cms-setup
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tina:
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(tina):')
+    runs-on: ubuntu-latest
+    env:
+      TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
+      TINA_BRANCH: work/tina-cms-setup
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies and update lockfile
+        run: bun install
+
+      - name: Build TinaCMS and the site
+        if: env.TINA_TOKEN != ''
+        run: bun run build
+
+      - name: Validate the app bundle while Tina token is pending
+        if: env.TINA_TOKEN == ''
+        run: bunx vite build
+
+      - name: Commit generated Tina files and lockfile
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "chore(tina): generate schema artifacts and update lockfile"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi

@@ -1,0 +1,43 @@
+fragment SiteParts on Site {
+  __typename
+  brandName
+  navCatalogue
+  navPreview
+  navLicence
+  heroEyebrow
+  heroTitle
+  heroDescription
+  heroCta
+  heroFooter
+  introBrand
+  introBody
+  catalogueEyebrow
+  catalogueTitle
+  catalogueSpec
+  catalogueFooter
+  studioEyebrow
+  studioTitle
+  studioDescription
+  licenceEyebrow
+  licenceTitle
+  freeTitle
+  freeDescription
+  premiumTitle
+  premiumDescription
+  studioLicenceTitle
+  studioLicenceDescription
+  licenceDisclaimer
+  footerCopyright
+  footerDescription
+  footerWordmark
+  products {
+    __typename
+    id
+    title
+    tag
+    price
+    description
+    dimensions
+    includes
+  }
+}

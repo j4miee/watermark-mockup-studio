@@ -24,3 +24,8 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+<!-- TinaCMS token rotated; verify deployment build. -->
+
+
+<!-- Trigger Netlify deploy preview after Tina branch configuration update. -->
