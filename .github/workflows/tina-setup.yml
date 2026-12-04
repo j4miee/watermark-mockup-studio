@@ -13,6 +13,8 @@ jobs:
   tina:
     if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(tina):')
     runs-on: ubuntu-latest
+    env:
+      TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -26,10 +28,13 @@ jobs:
       - name: Install dependencies and update lockfile
         run: bun install
 
-      - name: Build the site
+      - name: Build TinaCMS and the site
+        if: env.TINA_TOKEN != ''
         run: bun run build
-        env:
-          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
+
+      - name: Validate the app bundle while Tina token is pending
+        if: env.TINA_TOKEN == ''
+        run: bunx vite build
 
       - name: Commit generated Tina files and lockfile
         if: always()
