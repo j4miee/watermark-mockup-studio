@@ -24,3 +24,6 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+<!-- TinaCMS hosted build verification: 2026-12-04 -->
