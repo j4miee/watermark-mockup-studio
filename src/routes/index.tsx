@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
 });
 
 const ABOUT = "is a mockup studio for designers who care how their work is seen. Every scene is built around considered composition, tactile surfaces and deliberate light — giving your identity room to do the talking. Layered PSDs are made to fit into a real creative workflow.".split(" ");
-const categories = ["All", "Packaging", "Hospitality", "Stationery", "Apparel", "Print"];
+const categories = ["All", ...Array.from(new Set(scenes.map((scene) => scene.tag)))];
 
 function ScrollWords() {
   const ref = useRef<HTMLParagraphElement>(null);
