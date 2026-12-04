@@ -29,3 +29,6 @@ npm run dev
 
 
 <!-- Trigger Netlify deploy preview after Tina branch configuration update. -->
+
+
+<!-- Trigger Netlify preview after TinaCloud reindex of default and feature branches. -->
