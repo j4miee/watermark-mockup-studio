@@ -25,4 +25,4 @@ npm i
 npm run dev
 ```
 
-<!-- TinaCloud branch registration verified; retry hosted build. -->
+<!-- TinaCMS token rotated; verify deployment build. -->
