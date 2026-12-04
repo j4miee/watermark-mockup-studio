@@ -12,9 +12,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tina:compile": "tinacms schema:compile",
-    "tina:types": "tinacms schema:types",
-    "prebuild": "bun run tina:compile"
+    "tina:compile": "tinacms build",
+    "prebuild": "tinacms build"
   },
   "overrides": {
     "rolldown": "1.2.1",
