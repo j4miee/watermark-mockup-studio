@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LogoStudio } from "@/components/LogoStudio";
 import { scenes } from "@/components/mockup-data";
+import { useTina } from "tinacms/dist/react";
+import siteContent from "../../content/site.json";
+import { siteQuery, siteVariables } from "@/lib/tina-site-query";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,10 +20,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const ABOUT = "is a mockup studio for designers who care how their work is seen. Every scene is built around considered composition, tactile surfaces and deliberate light — giving your identity room to do the talking. Layered PSDs are made to fit into a real creative workflow.".split(" ");
-const categories = ["All", ...Array.from(new Set(scenes.map((scene) => scene.tag)))];
+const siteInitialData = {
+  getSiteDocument: { data: { __typename: "Site_Doc_Data", ...siteContent } },
+};
 
-function ScrollWords() {
+function ScrollWords({ brand, body }: { brand: string; body: string }) {
+  const about = body.split(" ");
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -38,28 +43,35 @@ function ScrollWords() {
   }, []);
   return (
     <p ref={ref} className="max-w-5xl text-4xl font-medium leading-[1.1] tracking-tight md:text-6xl">
-      <span className="font-serif italic">Plinth</span>{" "}
-      {ABOUT.map((w, i) => <span key={i} className="scroll-word">{w} </span>)}
+      <span className="font-serif italic">{brand}</span>{" "}
+      {about.map((w, i) => <span key={i} className="scroll-word">{w} </span>)}
     </p>
   );
 }
 
 function Index() {
-  const hero = ["Mockups", "with", "a", "point", "of", "view."];
+  const { data: tinaData } = useTina({ query: siteQuery, variables: siteVariables, data: siteInitialData });
+  const content = tinaData.getSiteDocument.data;
+  const contentScenes = scenes.map((scene) => ({
+    ...scene,
+    ...content.products.find((product: { id: string }) => product.id === scene.id),
+  }));
+  const hero = content.heroTitle.split(" ");
+  const categories = ["All", ...Array.from(new Set(contentScenes.map((scene) => scene.tag)))];
   const [activeCategory, setActiveCategory] = useState("All");
   const filteredScenes = useMemo(
-    () => activeCategory === "All" ? scenes : scenes.filter((scene) => scene.tag === activeCategory),
-    [activeCategory],
+    () => activeCategory === "All" ? contentScenes : contentScenes.filter((scene) => scene.tag === activeCategory),
+    [activeCategory, contentScenes],
   );
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 text-background mix-blend-difference md:px-10">
-        <a href="#top" className="font-serif text-2xl italic" aria-label="Plinth home">Plinth</a>
+        <a href="#top" className="font-serif text-2xl italic" aria-label={content.brandName + " home"}>{content.brandName}</a>
         <nav aria-label="Main navigation" className="flex gap-5 text-xs uppercase tracking-[0.12em] md:gap-7 md:text-sm">
-          <a href="#catalogue" className="transition-opacity hover:opacity-60">Catalogue</a>
-          <a href="#studio" className="transition-opacity hover:opacity-60">Logo preview</a>
-          <a href="#licence" className="hidden transition-opacity hover:opacity-60 sm:inline">Licence</a>
+          <a href="#catalogue" className="transition-opacity hover:opacity-60">{content.navCatalogue}</a>
+          <a href="#studio" className="transition-opacity hover:opacity-60">{content.navPreview}</a>
+          <a href="#licence" className="hidden transition-opacity hover:opacity-60 sm:inline">{content.navLicence}</a>
         </nav>
       </header>
 
@@ -71,7 +83,7 @@ function Index() {
         </div>
         <div className="hero-shade" aria-hidden="true" />
         <p className="fade-up relative z-10 mb-8 text-xs uppercase tracking-[0.25em] text-white/75" style={{ animationDelay: "0.1s" }}>
-          Art-directed PSD mockups · Free and premium
+          {content.heroEyebrow}
         </p>
         <h1 className="relative z-10 max-w-[1500px] text-[15vw] font-medium leading-[0.88] tracking-[-0.055em] text-white md:text-[10.5vw]">
           {hero.map((w, i) => (
@@ -88,21 +100,21 @@ function Index() {
           ))}
         </h1>
         <div className="fade-up relative z-10 mt-12 flex flex-wrap items-end justify-between gap-6 text-sm text-white" style={{ animationDelay: "0.9s" }}>
-          <p className="max-w-sm text-white/75">Distinctive scenes. Considered light. Layered PSDs made for designers and creative studios.</p>
-          <a href="#catalogue" className="rounded-full bg-white px-6 py-3 text-black transition hover:bg-white/85">Explore the catalogue ↗</a>
+          <p className="max-w-sm text-white/75">{content.heroDescription}</p>
+          <a href="#catalogue" className="rounded-full bg-white px-6 py-3 text-black transition hover:bg-white/85">{content.heroCta}</a>
         </div>
-        <span className="relative z-10 mt-12 text-[10px] uppercase tracking-[0.22em] text-white/55">Independent mockup studio · Est. 2026</span>
+        <span className="relative z-10 mt-12 text-[10px] uppercase tracking-[0.22em] text-white/55">{content.heroFooter}</span>
       </section>
 
-      <section className="px-6 py-28 md:px-10 md:py-40"><ScrollWords /></section>
+      <section className="px-6 py-28 md:px-10 md:py-40"><ScrollWords brand={content.introBrand} body={content.introBody} /></section>
 
       <section id="catalogue" className="scroll-mt-20 px-6 py-20 md:px-10 md:py-28">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-5">
           <div>
-            <p className="mb-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">The collection</p>
-            <h2 className="text-4xl font-medium tracking-tight md:text-6xl">Objects, <span className="font-serif italic">in context.</span></h2>
+            <p className="mb-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{content.catalogueEyebrow}</p>
+            <h2 className="text-4xl font-medium tracking-tight md:text-6xl">{content.catalogueTitle}</h2>
           </div>
-          <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">6000 × 6000 px · PSD format</p>
+          <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{content.catalogueSpec}</p>
         </div>
         <div className="mb-9 flex flex-wrap gap-2" role="group" aria-label="Filter mockups by category">
           {categories.map((category) => (
@@ -131,30 +143,30 @@ function Index() {
             </article>
           ))}
         </div>
-        <p className="mt-10 border-t border-border pt-5 text-xs text-muted-foreground">Showing {filteredScenes.length} of {scenes.length} scenes. New scenes will be added to the collection.</p>
+        <p className="mt-10 border-t border-border pt-5 text-xs text-muted-foreground">Showing {filteredScenes.length} of {contentScenes.length} scenes. {content.catalogueFooter}</p>
       </section>
 
       <section id="studio" className="scroll-mt-20 bg-[#f0efec] px-6 py-20 text-[#171715] md:px-10 md:py-28">
         <div className="mb-12 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-end">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.22em] text-[#77756f]">Browser tool · Preview only</p>
-            <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">Put your identity <span className="font-serif italic">in the scene.</span></h2>
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#77756f]">{content.studioEyebrow}</p>
+            <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">{content.studioTitle}</h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-[#77756f]">Upload a logo, choose a scene and test the scale. The preview is a quick visual guide; the downloadable product is intended to provide the layered Photoshop workflow.</p>
+          <p className="max-w-md text-sm leading-relaxed text-[#77756f]">{content.studioDescription}</p>
         </div>
         <LogoStudio />
       </section>
 
       <section id="licence" className="scroll-mt-20 px-6 py-24 md:px-10 md:py-32">
         <div className="mb-12 max-w-2xl">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Simple usage terms</p>
-          <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">Made to be <span className="font-serif italic">used.</span></h2>
+          <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{content.licenceEyebrow}</p>
+          <h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">{content.licenceTitle}</h2>
         </div>
         <div className="grid gap-8 md:grid-cols-3">
           {[
-            ["Free", "Personal and commercial use. Credit appreciated, never required."],
-            ["Premium", "Unlimited client projects. One seat per licence."],
-            ["Studio", "Up to 10 seats and every future scene. £240 / year."],
+            [content.freeTitle, content.freeDescription],
+            [content.premiumTitle, content.premiumDescription],
+            [content.studioLicenceTitle, content.studioLicenceDescription],
           ].map(([title, description]) => (
             <div key={title} className="border-t border-foreground pt-6">
               <h3 className="font-serif text-3xl italic">{title}</h3>
@@ -162,12 +174,12 @@ function Index() {
             </div>
           ))}
         </div>
-        <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">Licence terms shown here are a summary. Make sure the full terms are available alongside each product before taking payment.</p>
+        <p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">{content.licenceDisclaimer}</p>
       </section>
 
       <footer className="overflow-hidden border-t border-border px-6 pt-10 md:px-10">
-        <div className="flex flex-wrap justify-between gap-3 text-xs text-muted-foreground"><span>© 2026 Plinth Studio</span><span>Art-directed mockups for independent creatives.</span></div>
-        <p className="mt-10 font-serif text-[28vw] italic leading-[0.75] tracking-tight">Plinth</p>
+        <div className="flex flex-wrap justify-between gap-3 text-xs text-muted-foreground"><span>{content.footerCopyright}</span><span>{content.footerDescription}</span></div>
+        <p className="mt-10 font-serif text-[28vw] italic leading-[0.75] tracking-tight">{content.footerWordmark}</p>
         <div className="flex justify-between py-8 text-[10px] uppercase tracking-[0.16em] text-muted-foreground"><a href="#top">Back to top ↑</a><a href="#licence">Usage & licence</a></div>
       </footer>
     </div>
