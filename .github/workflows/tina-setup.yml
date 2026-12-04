@@ -28,8 +28,11 @@ jobs:
 
       - name: Build the site
         run: bun run build
+        env:
+          TINA_TOKEN: ${{ secrets.TINA_TOKEN }}
 
       - name: Commit generated Tina files and lockfile
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
