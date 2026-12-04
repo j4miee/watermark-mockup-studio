@@ -1,4 +1,4 @@
-const siteQuery = `
+export const siteQuery = `
   query GetSiteDocument($relativePath: String!) {
     getSiteDocument(relativePath: $relativePath) {
       data {
