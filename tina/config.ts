@@ -1,6 +1,6 @@
 import { defineConfig } from "tinacms";
 
-const branch = process.env.HEAD || process.env.TINA_BRANCH || "work/tina-cms-setup";
+const branch = process.env.TINA_BRANCH || process.env.HEAD || "work/tina-cms-setup";
 
 export default defineConfig({
   branch,
