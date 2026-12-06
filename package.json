@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "tina:compile": "tinacms build",
-    "prebuild": "tinacms build"
+    "prebuild": "tinacms build",
+    "deploy": "bun run build && wrangler deploy",
+    "cf-typegen": "wrangler types"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -98,6 +100,8 @@
     "typescript-eslint": "^8.73.0",
     "vite": "8.1.7",
     "vitest": "^4.1.12",
-    "@tinacms/cli": "^4.0.5"
+    "@tinacms/cli": "^4.0.5",
+    "@cloudflare/vite-plugin": "^1.0.0",
+    "wrangler": "^4.68.0"
   }
 }
