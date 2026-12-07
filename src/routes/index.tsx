@@ -19,9 +19,9 @@ export const Route = createFileRoute("/")({
 });
 
 const collections = [
-  { id: "daily-ritual", number: "01", title: "The Daily Ritual", subtitle: "Coffee, packaging & everyday objects", description: "Scenes for the rituals, counters and objects that bring hospitality brands to life.", image: "/scenes/cup.jpg", products: ["cup", "can"] },
-  { id: "print-paper", number: "02", title: "Print & Paper", subtitle: "A study in printed matter", description: "Tactile compositions for identities that live on paper.", image: "/scenes/poster.jpg", products: ["poster", "cards"] },
-  { id: "off-duty", number: "03", title: "Off Duty", subtitle: "Apparel & carry goods", description: "Relaxed, considered scenes for independent labels and merchandise.", image: "/scenes/tote.jpg", products: ["tote", "tee"] },
+  { id: "daily-ritual", number: "01", title: "The Daily Ritual", subtitle: "Coffee, packaging & everyday objects", description: "Scenes for the rituals, counters and objects that bring hospitality brands to life.", image: "/media/scenes/cup.jpg", products: ["cup", "can"] },
+  { id: "print-paper", number: "02", title: "Print & Paper", subtitle: "A study in printed matter", description: "Tactile compositions for identities that live on paper.", image: "/media/scenes/poster.jpg", products: ["poster", "cards"] },
+  { id: "off-duty", number: "03", title: "Off Duty", subtitle: "Apparel & carry goods", description: "Relaxed, considered scenes for independent labels and merchandise.", image: "/media/scenes/tote.jpg", products: ["tote", "tee"] },
 ];
 
 const themes = [
@@ -109,11 +109,11 @@ function Index() {
       </header>
 
       <section id="top" className="hero-section relative flex min-h-[92svh] flex-col justify-end overflow-hidden px-6 pb-12 pt-32 md:min-h-screen md:px-10 md:pb-16">
-        <div className="hero-image-grid" aria-hidden="true"><img src="/scenes/cup.jpg" alt="" fetchPriority="high" /><img src="/scenes/cards.jpg" alt="" /><img src="/scenes/poster.jpg" alt="" /></div>
+        <div className="hero-image-grid" aria-hidden="true"><img src="/media/scenes/cup.jpg" alt="" fetchPriority="high" /><img src="/media/scenes/cards.jpg" alt="" /><img src="/media/scenes/poster.jpg" alt="" /></div>
         <div className="hero-shade" aria-hidden="true" />
         <div className="hero-orbit" aria-hidden="true" />
         <p className="fade-up relative z-10 mb-8 text-xs uppercase tracking-[0.25em] text-white/75" style={{ animationDelay: "0.1s" }}>{content.heroEyebrow}</p>
-        <h1 className="relative z-10 max-w-[1500px] text-[15vw] font-medium leading-[0.88] tracking-[-0.055em] text-white md:text-[10.5vw]">{hero.map((w, i) => <span key={i} className="word-reveal mr-[0.18em]" style={{ animationDelay: `${0.15 + i * 0.09}s` }}>{w === "point" ? <><span className="relative mx-[0.05em] inline-block h-[0.72em] w-[1.3em] overflow-hidden rounded-full align-[-0.04em]"><img src="/scenes/can.jpg" alt="" fetchPriority="high" className="h-full w-full object-cover" /></span>{" "}<span className="font-serif italic">point</span></> : w}</span>)}</h1>
+        <h1 className="relative z-10 max-w-[1500px] text-[15vw] font-medium leading-[0.88] tracking-[-0.055em] text-white md:text-[10.5vw]">{hero.map((w, i) => <span key={i} className="word-reveal mr-[0.18em]" style={{ animationDelay: `${0.15 + i * 0.09}s` }}>{w === "point" ? <><span className="relative mx-[0.05em] inline-block h-[0.72em] w-[1.3em] overflow-hidden rounded-full align-[-0.04em]"><img src="/media/scenes/can.jpg" alt="" fetchPriority="high" className="h-full w-full object-cover" /></span>{" "}<span className="font-serif italic">point</span></> : w}</span>)}</h1>
         <div className="fade-up relative z-10 mt-12 flex flex-wrap items-end justify-between gap-6 text-sm text-white" style={{ animationDelay: "0.9s" }}><p className="max-w-sm text-white/75">{content.heroDescription}</p><a href="#collections" className="hero-cta rounded-full bg-white px-6 py-3 text-black">{content.heroCta}</a></div>
         <span className="relative z-10 mt-12 text-[10px] uppercase tracking-[0.22em] text-white/55">{content.heroFooter}</span>
         <a href="#collections" className="hero-scroll absolute bottom-10 right-10 hidden text-[10px] uppercase tracking-[0.18em] text-white/65 md:block">Scroll to explore ↓</a>

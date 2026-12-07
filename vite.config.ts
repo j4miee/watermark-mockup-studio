@@ -27,6 +27,12 @@ export default defineConfig({
     cloudflare: {
       wrangler: {
         previews: {},
+        r2_buckets: [
+          {
+            binding: "EXHIBI_ASSETS",
+            bucket_name: "exhibi-assets",
+          },
+        ],
       },
     },
   },
