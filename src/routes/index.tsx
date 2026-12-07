@@ -74,10 +74,15 @@ function Index() {
   const hero = content.heroTitle.split(" ");
   const categories = ["All", ...Array.from(new Set(contentScenes.map((scene) => scene.tag)))];
   const [activeCategory, setActiveCategory] = useState("All");
-  const [activeTheme, setActiveTheme] = useState("All");\n  const [activeCollection, setActiveCollection] = useState("All");
+  const [activeTheme, setActiveTheme] = useState("All");
+  const [activeCollection, setActiveCollection] = useState("All");
   const [menuOpen, setMenuOpen] = useState(false);
   const filteredScenes = useMemo(() => {
-    let result = activeCategory === "All" ? contentScenes : contentScenes.filter((scene) => scene.tag === activeCategory);\n    if (activeCollection !== "All") {\n      const collection = collections.find((item) => item.id === activeCollection);\n      if (collection) result = result.filter((scene) => collection.products.includes(scene.id));\n    }
+    let result = activeCategory === "All" ? contentScenes : contentScenes.filter((scene) => scene.tag === activeCategory);
+    if (activeCollection !== "All") {
+      const collection = collections.find((item) => item.id === activeCollection);
+      if (collection) result = result.filter((scene) => collection.products.includes(scene.id));
+    }
     if (activeTheme !== "All") {
       const theme = themes.find((item) => item.name === activeTheme);
       if (theme?.freeOnly) result = result.filter((scene) => scene.price === "Free");
