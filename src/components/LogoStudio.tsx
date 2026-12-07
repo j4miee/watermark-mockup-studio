@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { scenes, type Scene } from "./mockup-data";
 
-const MARK = "EXHIBI · PREVIEW";
-
-export function LogoStudio() {
+export function LogoStudio({ copy, products }: { copy: Record<string, string>; products: Array<{ id: string; title: string }> }) {
+  const MARK = copy.mark;
   const [scene, setScene] = useState<Scene>(scenes[0]!);
   const [logo, setLogo] = useState<string | null>(null);
   const [scale, setScale] = useState(1);
@@ -90,50 +89,50 @@ export function LogoStudio() {
         </div>
         {!logo && (
           <button type="button" onClick={() => input.current?.click()} className="absolute inset-0 m-auto h-fit w-fit rounded-full bg-background/90 px-6 py-3 text-sm font-medium text-foreground backdrop-blur-sm transition hover:scale-105">
-            Add your logo ↗
+            {copy.addLogo}
           </button>
         )}
-        <span className="absolute bottom-4 left-4 bg-background/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-foreground backdrop-blur">Watermarked preview</span>
+        <span className="absolute bottom-4 left-4 bg-background/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-foreground backdrop-blur">{copy.watermarkedPreview}</span>
       </div>
 
       <div className="flex flex-col gap-7">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#77756f]">01 — Your artwork</p>
-          <input ref={input} type="file" accept="image/png,image/svg+xml,image/jpeg" className="hidden" aria-label="Upload logo artwork" onChange={(event) => onFile(event.target.files?.[0])} />
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#77756f]">{copy.yourArtwork}</p>
+          <input ref={input} type="file" accept="image/png,image/svg+xml,image/jpeg" className="hidden" aria-label={copy.uploadLabel} onChange={(event) => onFile(event.target.files?.[0])} />
           <button type="button" onClick={() => input.current?.click()} className="mt-3 w-full border border-dashed border-[#aaa79f] px-4 py-5 text-left text-sm transition hover:border-[#171715]">
-            {logo ? "Replace uploaded logo" : "Choose a logo file"} <span className="block pt-1 text-xs text-[#77756f]">PNG, SVG or JPEG · transparent PNG recommended</span>
+            {logo ? copy.replaceLogo : copy.chooseLogo} <span className="block pt-1 text-xs text-[#77756f]">{copy.logoHint}</span>
           </button>
-          {logo && <button type="button" onClick={() => { setLogo(null); if (input.current) input.current.value = ""; }} className="mt-2 text-xs text-[#77756f] underline underline-offset-4">Remove artwork</button>}
+          {logo && <button type="button" onClick={() => { setLogo(null); if (input.current) input.current.value = ""; }} className="mt-2 text-xs text-[#77756f] underline underline-offset-4">{copy.removeArtwork}</button>}
         </div>
 
         <div>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#77756f]">02 — Choose a scene</p>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#77756f]">{copy.chooseScene}</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {scenes.map((item) => (
-              <button type="button" key={item.id} onClick={() => setScene(item)} aria-label={item.title} aria-pressed={item.id === scene.id}
+              <button type="button" key={item.id} onClick={() => setScene(item)} aria-label={products.find((product) => product.id === item.id)?.title ?? item.title} aria-pressed={item.id === scene.id}
                 className={`group relative aspect-square overflow-hidden transition ${item.id === scene.id ? "ring-2 ring-[#171715] ring-offset-2 ring-offset-[#f0efec]" : "opacity-65 hover:opacity-100"}`}>
                 <img src={item.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-[#77756f]">Selected: {scene.title}</p>
+          <p className="mt-2 text-xs text-[#77756f]">{copy.selected}{products.find((product) => product.id === scene.id)?.title ?? scene.title}</p>
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]"><label htmlFor="logo-scale">03 — Logo size</label><span>{Math.round(scale * 100)}%</span></div>
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]"><label htmlFor="logo-scale">{copy.logoSize}</label><span>{Math.round(scale * 100)}%</span></div>
           <input id="logo-scale" type="range" min={0.5} max={1.8} step={0.05} value={scale} onChange={(event) => setScale(Number(event.target.value))} className="mt-3 w-full accent-[#171715]" />
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]"><label htmlFor="logo-opacity">04 — Artwork opacity</label><span>{opacity}%</span></div>
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em]"><label htmlFor="logo-opacity">{copy.artworkOpacity}</label><span>{opacity}%</span></div>
           <input id="logo-opacity" type="range" min={25} max={100} step={1} value={opacity} onChange={(event) => setOpacity(Number(event.target.value))} className="mt-3 w-full accent-[#171715]" />
         </div>
 
         <div className="mt-auto border-t border-[#d2d0c9] pt-5">
           <button type="button" onClick={download} disabled={!logo} className="w-full bg-[#171715] px-6 py-4 text-sm font-medium text-white transition hover:bg-[#393832] disabled:cursor-not-allowed disabled:opacity-30">
-            Export watermarked JPG preview
+            {copy.export}
           </button>
-          <p className="mt-3 text-xs leading-relaxed text-[#77756f]">This browser tool exports a flattened, watermarked JPG for concept review. It is not the layered PSD download.</p>
+          <p className="mt-3 text-xs leading-relaxed text-[#77756f]">{copy.exportHint}</p>
         </div>
       </div>
     </div>

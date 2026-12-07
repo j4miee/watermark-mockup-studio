@@ -1,3 +1,4 @@
+import defaultSiteContent from "../../content/site.json";
 // Shared private admin and R2 media handlers for Nitro route files.
 type R2BucketLike = {
   get: (key: string) => Promise<{ body: ReadableStream; httpEtag: string; writeHttpMetadata: (headers: Headers) => void } | null>;
@@ -91,6 +92,16 @@ button:disabled{opacity:.45;cursor:wait}.actions{display:flex;align-items:center
 #app[hidden],#login[hidden]{display:none}
 .logout{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .note{margin-top:28px;padding:16px;border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
+.editor-section{margin-top:56px;padding-top:34px;border-top:1px solid var(--line)}
+.editor-section h2{font-family:Georgia,serif;font-size:38px;font-weight:400;margin:8px 0 12px}
+.editor-intro{font-size:13px;color:var(--muted);line-height:1.6;max-width:620px;margin-bottom:24px}
+.editor-group{margin:24px 0;padding:18px;background:white;border:1px solid var(--line)}
+.editor-group h3{font-size:14px;font-weight:600;margin:0 0 14px}
+.editor-field{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:14px;align-items:start;margin:12px 0}
+.editor-field label{margin:8px 0 0;font-size:12px;color:var(--ink)}
+.editor-field textarea{width:100%;min-height:42px;resize:vertical;border:1px solid var(--line);padding:10px;font:13px/1.5 Inter,sans-serif;color:var(--ink);background:#fff}
+.editor-actions{display:flex;align-items:center;gap:14px;margin-top:20px}.editor-status{font-size:12px;color:var(--muted)}
+@media(max-width:600px){.editor-field{grid-template-columns:1fr;gap:5px}.editor-field label{margin:0}}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){main{padding:38px 16px 60px}.grid{grid-template-columns:1fr}.card{padding:10px}}
 </style>
 </head>
@@ -104,15 +115,56 @@ button:disabled{opacity:.45;cursor:wait}.actions{display:flex;align-items:center
 <p class="eyebrow">Exhibi / Site assets</p><h1>Image manager.</h1>
 <p class="intro">Replace a scene and it updates everywhere that image appears across the storefront. Use a high-quality JPG, PNG or WebP up to 15 MB.</p>
 <div class="grid" id="grid"></div>
+<section class="editor-section" id="copyEditor">
+<p class="eyebrow">Storefront / Content</p><h2>Edit website copy.</h2>
+<p class="editor-intro">Edit product names, descriptions, prices, navigation, headings and other saved storefront text here. Changes are saved to Cloudflare R2 and appear on the live site after refresh.</p>
+<div id="contentFields"></div>
+<div class="editor-actions"><button id="saveContent" type="button">Save website copy</button><span class="editor-status" id="contentStatus"></span></div>
+</section>
 <div class="note">Images are stored in your private Cloudflare R2 bucket. The original files in the GitHub repository remain untouched as a fallback.</div>
 </main>
 <script>
 const ids=[["can","Aluminium Can"],["cards","Business Cards"],["tote","Canvas Tote"],["tee","Folded Tee"],["poster","Taped Poster"],["cup","Coffee Cup"]];
 const login=document.getElementById("login"),app=document.getElementById("app"),grid=document.getElementById("grid"),logout=document.getElementById("logout"),message=document.getElementById("message");
 async function api(url,options={}){const response=await fetch(url,{credentials:"same-origin",...options});if(!response.ok){let body={};try{body=await response.json()}catch{}throw new Error(body.error||"Something went wrong ("+response.status+")")}return response.status===204?null:response.json()}
-function showApp(){login.hidden=true;app.hidden=false;logout.hidden=false;render()}
+function showApp(){login.hidden=true;app.hidden=false;logout.hidden=false;render();loadContent()}
 function render(){grid.innerHTML=ids.map(([id,name])=>'<article class="card"><div class="preview"><img id="preview-'+id+'" src="/media/scenes/'+id+'?v='+Date.now()+'" alt="'+name+'"></div><div class="meta"><span class="name">'+name+'</span><span class="key">scenes/'+id+'</span></div><input class="file" id="file-'+id+'" type="file" accept="image/jpeg,image/png,image/webp"><div class="actions"><button id="upload-'+id+'" type="button">Replace image</button></div><div class="status" id="status-'+id+'"></div></article>').join("");
 ids.forEach(([id])=>{document.getElementById("upload-"+id).addEventListener("click",()=>upload(id))})}
+let siteContent=null;
+const contentFields=document.getElementById("contentFields");
+function humanize(key){return key.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase())}
+function setPath(object,path,value){let target=object;for(let i=0;i<path.length-1;i++)target=target[path[i]];target[path[path.length-1]]=value}
+function renderContentFields(value,path=[]){
+  if(Array.isArray(value)){
+    const wrap=document.createElement("div");wrap.className="editor-group";
+    const heading=document.createElement("h3");heading.textContent=path.length?humanize(String(path[path.length-1])):"Content";wrap.append(heading);
+    value.forEach((item,index)=>{const child=renderContentFields(item,[...path,index]);wrap.append(child)});
+    return wrap;
+  }
+  if(value&&typeof value==="object"){
+    const wrap=document.createElement("div");wrap.className="editor-group";
+    const heading=document.createElement("h3");heading.textContent=path.length?humanize(String(path[path.length-1])):"Website content";wrap.append(heading);
+    Object.entries(value).forEach(([key,item])=>{const child=renderContentFields(item,[...path,key]);wrap.append(child)});
+    return wrap;
+  }
+  if(typeof value!=="string")return document.createDocumentFragment();
+  const field=document.createElement("div");field.className="editor-field";
+  const label=document.createElement("label");label.textContent=path.map(part=>typeof part==="number"?"#"+(part+1):humanize(String(part))).join(" / ");
+  const input=document.createElement("textarea");input.rows=Math.min(5,Math.max(2,Math.ceil(value.length/85)));input.value=value;const protectedField=["id","src","image"].includes(String(path[path.length-1]))||path.includes("products")&&typeof path[path.length-1]==="number";input.disabled=protectedField;if(protectedField){input.title="System reference, not editable";label.textContent+=" (locked)";}
+  input.addEventListener("input",()=>setPath(siteContent,path,input.value));
+  field.append(label,input);return field;
+}
+async function loadContent(){
+  const status=document.getElementById("contentStatus");status.textContent="Loading saved copy…";
+  try{siteContent=await api("/api/admin/content");contentFields.replaceChildren(renderContentFields(siteContent));status.textContent="";}catch(error){status.textContent=error.message}
+}
+document.getElementById("saveContent").addEventListener("click",async()=>{
+  const button=document.getElementById("saveContent"),status=document.getElementById("contentStatus");
+  button.disabled=true;status.textContent="Saving…";
+  try{await api("/api/admin/content",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(siteContent)});status.textContent="Saved. Refresh the storefront to see changes."}
+  catch(error){status.textContent=error.message}
+  finally{button.disabled=false}
+});
 async function upload(id){const input=document.getElementById("file-"+id),button=document.getElementById("upload-"+id),status=document.getElementById("status-"+id),file=input.files&&input.files[0];if(!file){status.textContent="Choose an image first.";return}button.disabled=true;status.textContent="Uploading…";try{const form=new FormData();form.append("file",file);await api("/api/admin/images/"+id,{method:"PUT",body:form});document.getElementById("preview-"+id).src="/media/scenes/"+id+"?v="+Date.now();input.value="";status.textContent="Updated successfully."}catch(error){status.textContent=error.message}finally{button.disabled=false}}
 document.getElementById("loginForm").addEventListener("submit",async event=>{event.preventDefault();message.textContent="";try{await api("/api/admin/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:document.getElementById("password").value})});showApp()}catch(error){message.textContent=error.message}});
 logout.addEventListener("click",async()=>{try{await api("/api/admin/logout",{method:"POST"});location.reload()}catch(error){alert(error.message)}});
@@ -156,6 +208,28 @@ export async function handleAdmin(request: Request, env: WorkerEnv | undefined):
   }
 
   if (!(await validSession(request, sessionSecret))) return json({ error: "Unauthorized" }, 401);
+  if (url.pathname === "/api/admin/content" && request.method === "GET") {
+    const object = await bucket.get("content/site.json");
+    if (!object) return json(defaultSiteContent, 200, { "cache-control": "no-store" });
+    try {
+      return json(JSON.parse(await new Response(object.body).text()), 200, { "cache-control": "no-store" });
+    } catch {
+      return json({ error: "The saved site content could not be read." }, 500);
+    }
+  }
+
+  if (url.pathname === "/api/admin/content" && request.method === "PUT") {
+    let submitted: unknown;
+    try { submitted = await request.json(); } catch { return json({ error: "Invalid content document." }, 400); }
+    if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) return json({ error: "Content must be a JSON object." }, 400);
+    const serialized = JSON.stringify(submitted);
+    if (serialized.length > 256 * 1024) return json({ error: "Content document is too large." }, 413);
+    await bucket.put("content/site.json", new TextEncoder().encode(serialized).buffer as ArrayBuffer, {
+      httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" },
+    });
+    return json({ ok: true }, 200, { "cache-control": "no-store" });
+  }
+
   if (url.pathname === "/api/admin/images" && request.method === "GET") {
     const listed = await bucket.list({ prefix: "scenes/", limit: 100 });
     const images = Object.fromEntries(IMAGE_IDS.map((id) => [id, listed.objects.some((object) => object.key === "scenes/" + id)]));
@@ -198,3 +272,23 @@ export async function handleMedia(request: Request, env: WorkerEnv | undefined):
   return new Response(request.method === "HEAD" ? null : object.body, { headers });
 }
 
+
+export async function handlePublicContent(env: WorkerEnv | undefined): Promise<Response> {
+  const object = await env?.EXHIBI_ASSETS?.get("content/site.json");
+  if (!object) {
+    return new Response(JSON.stringify(defaultSiteContent), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  try {
+    const content = await new Response(object.body).text();
+    JSON.parse(content);
+    return new Response(content, {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  } catch {
+    return new Response(JSON.stringify(defaultSiteContent), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+}
