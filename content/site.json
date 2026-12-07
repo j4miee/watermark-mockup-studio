@@ -84,5 +84,77 @@
       "dimensions": "6000 × 6000 px",
       "includes": "Layered PSD · smart object artwork area"
     }
+  ],
+  "collections": [
+    {
+      "id": "daily-ritual",
+      "number": "01",
+      "title": "The Daily Ritual",
+      "subtitle": "Coffee, packaging & everyday objects",
+      "description": "Scenes for the rituals, counters and objects that bring hospitality brands to life.",
+      "image": "/media/scenes/cup.jpg",
+      "products": [
+        "cup",
+        "can"
+      ]
+    },
+    {
+      "id": "print-paper",
+      "number": "02",
+      "title": "Print & Paper",
+      "subtitle": "A study in printed matter",
+      "description": "Tactile compositions for identities that live on paper.",
+      "image": "/media/scenes/poster.jpg",
+      "products": [
+        "poster",
+        "cards"
+      ]
+    },
+    {
+      "id": "off-duty",
+      "number": "03",
+      "title": "Off Duty",
+      "subtitle": "Apparel & carry goods",
+      "description": "Relaxed, considered scenes for independent labels and merchandise.",
+      "image": "/media/scenes/tote.jpg",
+      "products": [
+        "tote",
+        "tee"
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "name": "Hospitality",
+      "note": "Cafés, bars & restaurants",
+      "tags": [
+        "Packaging",
+        "Stationery"
+      ]
+    },
+    {
+      "name": "Print culture",
+      "note": "Posters, menus & paper",
+      "tags": [
+        "Print",
+        "Stationery"
+      ]
+    },
+    {
+      "name": "Lifestyle",
+      "note": "Objects, apparel & retail",
+      "tags": [
+        "Apparel",
+        "Packaging"
+      ]
+    },
+    {
+      "name": "Free resources",
+      "note": "A starting point, on us",
+      "tags": [
+        "All"
+      ],
+      "freeOnly": true
+    }
   ]
 }
