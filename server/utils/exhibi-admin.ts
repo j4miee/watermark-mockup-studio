@@ -130,7 +130,14 @@ export async function handleAdmin(request: Request, env: WorkerEnv | undefined):
     return new Response(adminHtml, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
   }
   if (!url.pathname.startsWith("/api/admin/")) return null;
-  if (!password || !sessionSecret || !bucket) return json({ error: "Admin is not configured yet. Check the Worker secrets and R2 binding." }, 503);
+  const missingBindings = [
+    !password ? "EXHIBI_ADMIN_PASSWORD" : null,
+    !sessionSecret ? "EXHIBI_SESSION_SECRET" : null,
+    !bucket ? "EXHIBI_ASSETS (R2 bucket binding)" : null,
+  ].filter((name): name is string => name !== null);
+  if (missingBindings.length) {
+    return json({ error: `Admin configuration missing: ${missingBindings.join(", ")}.` }, 503);
+  }
   if (!sameOrigin(request)) return json({ error: "Invalid request origin." }, 403);
 
   if (url.pathname === "/api/admin/login" && request.method === "POST") {
