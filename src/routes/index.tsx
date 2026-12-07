@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LogoStudio } from "@/components/LogoStudio";
 import { scenes } from "@/components/mockup-data";
-import siteContent from "../../content/site.json";
+import defaultSiteContent from "../../content/site.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,18 +18,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const collections = [
-  { id: "daily-ritual", number: "01", title: "The Daily Ritual", subtitle: "Coffee, packaging & everyday objects", description: "Scenes for the rituals, counters and objects that bring hospitality brands to life.", image: "/media/scenes/cup.jpg", products: ["cup", "can"] },
-  { id: "print-paper", number: "02", title: "Print & Paper", subtitle: "A study in printed matter", description: "Tactile compositions for identities that live on paper.", image: "/media/scenes/poster.jpg", products: ["poster", "cards"] },
-  { id: "off-duty", number: "03", title: "Off Duty", subtitle: "Apparel & carry goods", description: "Relaxed, considered scenes for independent labels and merchandise.", image: "/media/scenes/tote.jpg", products: ["tote", "tee"] },
-];
-
-const themes = [
-  { name: "Hospitality", note: "Cafés, bars & restaurants", tags: ["Packaging", "Stationery"] },
-  { name: "Print culture", note: "Posters, menus & paper", tags: ["Print", "Stationery"] },
-  { name: "Lifestyle", note: "Objects, apparel & retail", tags: ["Apparel", "Packaging"] },
-  { name: "Free resources", note: "A starting point, on us", tags: ["All"], freeOnly: true },
-];
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -69,7 +57,17 @@ function ScrollWords({ brand, body }: { brand: string; body: string }) {
 }
 
 function Index() {
-  const content = siteContent;
+  const [content, setContent] = useState(defaultSiteContent);
+  const collections = content.collections;
+  const themes = content.themes;
+  useEffect(() => {
+    let active = true;
+    fetch("/api/content", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Content unavailable")))
+      .then((saved) => { if (active) setContent(saved); })
+      .catch((error) => console.error("Could not load saved site content", error));
+    return () => { active = false; };
+  }, []);
   const contentScenes = scenes.map((scene) => ({ ...scene, ...content.products.find((product: { id: string }) => product.id === scene.id) }));
   const hero = content.heroTitle.split(" ");
   const categories = ["All", ...Array.from(new Set(contentScenes.map((scene) => scene.tag)))];
