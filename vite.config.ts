@@ -26,6 +26,7 @@ export default defineConfig({
   nitro: {
     cloudflare: {
       wrangler: {
+        name: "watermark-mockup-studio",
         previews: {},
         r2_buckets: [
           {
