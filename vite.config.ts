@@ -21,5 +21,14 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     server: { entry: "server" },
   },
+  // Nitro generates the Wrangler config in the build output. Worker Previews require
+  // this block to exist, even when no preview-specific bindings or variables are needed.
+  nitro: {
+    cloudflare: {
+      wrangler: {
+        previews: {},
+      },
+    },
+  },
   ...(isNetlify ? { nitro: false as const, plugins: netlifyPlugins } : {}),
 });
