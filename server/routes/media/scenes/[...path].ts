@@ -1,5 +1,5 @@
 import { defineEventHandler } from "h3";
-import { handleMedia, type WorkerEnv } from "../../../../utils/exhibi-admin";
+import { handleMedia, type WorkerEnv } from "../../../utils/exhibi-admin";
 
 export default defineEventHandler(async (event) => {
   const request = event.req as Request & {
