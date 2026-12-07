@@ -1,3 +1,4 @@
+import defaultSiteContent from "../../content/site.json";
 // Shared private admin and R2 media handlers for Nitro route files.
 type R2BucketLike = {
   get: (key: string) => Promise<{ body: ReadableStream; httpEtag: string; writeHttpMetadata: (headers: Headers) => void } | null>;
@@ -156,6 +157,28 @@ export async function handleAdmin(request: Request, env: WorkerEnv | undefined):
   }
 
   if (!(await validSession(request, sessionSecret))) return json({ error: "Unauthorized" }, 401);
+  if (url.pathname === "/api/admin/content" && request.method === "GET") {
+    const object = await bucket.get("content/site.json");
+    if (!object) return json(defaultSiteContent, 200, { "cache-control": "no-store" });
+    try {
+      return json(JSON.parse(await new Response(object.body).text()), 200, { "cache-control": "no-store" });
+    } catch {
+      return json({ error: "The saved site content could not be read." }, 500);
+    }
+  }
+
+  if (url.pathname === "/api/admin/content" && request.method === "PUT") {
+    let submitted: unknown;
+    try { submitted = await request.json(); } catch { return json({ error: "Invalid content document." }, 400); }
+    if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) return json({ error: "Content must be a JSON object." }, 400);
+    const serialized = JSON.stringify(submitted);
+    if (serialized.length > 256 * 1024) return json({ error: "Content document is too large." }, 413);
+    await bucket.put("content/site.json", new TextEncoder().encode(serialized).buffer, {
+      httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" },
+    });
+    return json({ ok: true }, 200, { "cache-control": "no-store" });
+  }
+
   if (url.pathname === "/api/admin/images" && request.method === "GET") {
     const listed = await bucket.list({ prefix: "scenes/", limit: 100 });
     const images = Object.fromEntries(IMAGE_IDS.map((id) => [id, listed.objects.some((object) => object.key === "scenes/" + id)]));
@@ -198,3 +221,23 @@ export async function handleMedia(request: Request, env: WorkerEnv | undefined):
   return new Response(request.method === "HEAD" ? null : object.body, { headers });
 }
 
+
+export async function handlePublicContent(env: WorkerEnv | undefined): Promise<Response> {
+  const object = await env?.EXHIBI_ASSETS?.get("content/site.json");
+  if (!object) {
+    return new Response(JSON.stringify(defaultSiteContent), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  try {
+    const content = await new Response(object.body).text();
+    JSON.parse(content);
+    return new Response(content, {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  } catch {
+    return new Response(JSON.stringify(defaultSiteContent), {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+}
