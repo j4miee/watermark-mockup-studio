@@ -196,7 +196,7 @@ async function handleAdmin(request: Request, env: WorkerEnv): Promise<Response |
 
 async function handleMedia(request: Request, env: WorkerEnv): Promise<Response | null> {
   const url = new URL(request.url);
-  const match = url.pathname.match(/^\/media\/scenes\/([a-z]+)$/);
+  const match = url.pathname.match(/^\/media\/scenes\/([a-z]+)(?:\.jpg)?$/);
   if (!match || request.method !== "GET" && request.method !== "HEAD") return null;
   const id = match[1];
   if (!isImageId(id)) return new Response("Not found", { status: 404 });
