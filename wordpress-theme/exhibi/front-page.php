@@ -39,7 +39,7 @@ $products_query = new WP_Query( array( 'post_type' => 'product', 'post_status' =
 	<div class="section-heading"><div><p class="eyebrow">02 / <?php esc_html_e( 'The full edit', 'exhibi' ); ?></p><h2><?php esc_html_e( 'The mockup library.', 'exhibi' ); ?></h2></div><a class="text-link" href="<?php echo esc_url( get_post_type_archive_link( 'product' ) ); ?>"><?php esc_html_e( 'View all mockups', 'exhibi' ); ?> ↗</a></div>
 	<?php if ( $products_query->have_posts() ) : ?>
 		<ul class="products exhibi-products">
-			<?php while ( $products_query->have_posts() ) : $products_query->the_post(); wc_get_template_part( 'content', 'product' ); endwhile; ?>
+			<?php while ( $products_query->have_posts() ) : $products_query->the_post(); if ( function_exists( 'wc_get_template_part' ) ) { wc_get_template_part( 'content', 'product' ); } else { echo '<li>'; the_title( '<h3>', '</h3>' ); the_post_thumbnail( 'large' ); echo '</li>'; } endwhile; ?>
 		</ul>
 	<?php else : ?>
 		<div class="empty-state"><?php esc_html_e( 'Add your first mockup under Products to populate the catalogue.', 'exhibi' ); ?></div>
