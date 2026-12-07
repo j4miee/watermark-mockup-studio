@@ -24,6 +24,8 @@ export default defineConfig({
   // Nitro generates the Wrangler config in the build output. Worker Previews require
   // this block to exist, even when no preview-specific bindings or variables are needed.
   nitro: {
+    // Explicitly enable Nitro filesystem route scanning for server/routes and server/api.
+    serverDir: "server",
     cloudflare: {
       wrangler: {
         name: "watermark-mockup-studio",
