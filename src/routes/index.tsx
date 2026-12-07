@@ -2,9 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LogoStudio } from "@/components/LogoStudio";
 import { scenes } from "@/components/mockup-data";
-import { useTina } from "tinacms/dist/react";
 import siteContent from "../../content/site.json";
-import { siteQuery, siteVariables } from "@/lib/tina-site-query";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,10 +17,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const siteInitialData = {
-  getSiteDocument: { data: { __typename: "Site_Doc_Data", ...siteContent } },
-};
 
 function ScrollWords({ brand, body }: { brand: string; body: string }) {
   const about = body.split(" ");
@@ -50,8 +44,7 @@ function ScrollWords({ brand, body }: { brand: string; body: string }) {
 }
 
 function Index() {
-  const { data: tinaData } = useTina({ query: siteQuery, variables: siteVariables, data: siteInitialData });
-  const content = tinaData.getSiteDocument.data;
+  const content = siteContent;
   const contentScenes = scenes.map((scene) => ({
     ...scene,
     ...content.products.find((product: { id: string }) => product.id === scene.id),
