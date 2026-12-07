@@ -207,5 +207,9 @@
     "artworkOpacity": "04 — Artwork opacity",
     "export": "Export watermarked JPG preview",
     "exportHint": "This browser tool exports a flattened, watermarked JPG for concept review. It is not the layered PSD download."
+  },
+  "hero": {
+    "mode": "trio",
+    "slides": []
   }
 }

@@ -70,6 +70,13 @@ function Index() {
   }, []);
   const contentScenes = scenes.map((scene) => ({ ...scene, ...content.products.find((product: { id: string }) => product.id === scene.id) }));
   const hero = content.heroTitle.split(" ");
+  const heroSlides = content.hero?.slides ?? [];
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  useEffect(() => {
+    if (content.hero?.mode !== "carousel" || heroSlides.length < 2) return;
+    const timer = window.setInterval(() => setHeroSlideIndex((index) => (index + 1) % heroSlides.length), 5500);
+    return () => window.clearInterval(timer);
+  }, [content.hero?.mode, heroSlides.length]);
   const categories = ["All", ...Array.from(new Set(contentScenes.map((scene) => scene.tag)))];
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeTheme, setActiveTheme] = useState("All");
@@ -107,7 +114,15 @@ function Index() {
       </header>
 
       <section id="top" className="hero-section relative flex min-h-[92svh] flex-col justify-end overflow-hidden px-6 pb-12 pt-32 md:min-h-screen md:px-10 md:pb-16">
-        <div className="hero-image-grid" aria-hidden="true"><img src="/media/scenes/cup.jpg" alt="" fetchPriority="high" /><img src="/media/scenes/cards.jpg" alt="" /><img src="/media/scenes/poster.jpg" alt="" /></div>
+        {content.hero?.mode === "carousel" && heroSlides.length > 0 ? (
+          <div className="absolute inset-0 overflow-hidden" aria-label="Homepage image carousel">
+            <div className="flex h-full transition-transform duration-700 ease-in-out" style={{ width: `${heroSlides.length * 100}%`, transform: `translateX(-${heroSlideIndex * 100 / heroSlides.length}%)` }}>
+              {heroSlides.map((slide, index) => <img key={slide.src} src={slide.src} alt={slide.alt || "Exhibi featured mockup"} fetchPriority={index === 0 ? "high" : "auto"} className="h-full shrink-0 object-cover" style={{ width: `${100 / heroSlides.length}%` }} />)}
+            </div>
+          </div>
+        ) : (
+          <div className="hero-image-grid" aria-hidden="true"><img src="/media/scenes/cup.jpg" alt="" fetchPriority="high" /><img src="/media/scenes/cards.jpg" alt="" /><img src="/media/scenes/poster.jpg" alt="" /></div>
+        )}
         <div className="hero-shade" aria-hidden="true" />
         <div className="hero-orbit" aria-hidden="true" />
         <p className="fade-up relative z-10 mb-8 text-xs uppercase tracking-[0.25em] text-white/75" style={{ animationDelay: "0.1s" }}>{content.heroEyebrow}</p>
@@ -141,7 +156,7 @@ function Index() {
       </section>
 
       <section id="catalogue" className="scroll-mt-20 px-6 py-24 md:px-10 md:py-32">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-5"><div><p className="section-kicker">{activeCollection !== "All" ? `Collection / ${collections.find((item) => item.id === activeCollection)?.title}` : activeTheme === "All" ? "{content.ui.catalogueEyebrow}" : `Theme / ${activeTheme}`}</p><h2 className="mt-3 text-4xl font-medium tracking-tight md:text-6xl">{content.ui.catalogueTitle.replace(/\.$/, "")}<span className="font-serif italic">.</span></h2></div><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{content.catalogueSpec}</p></Reveal>
+        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-5"><div><p className="section-kicker">{activeCollection !== "All" ? `Collection / ${collections.find((item) => item.id === activeCollection)?.title}` : activeTheme === "All" ? content.ui.catalogueEyebrow : `Theme / ${activeTheme}`}</p><h2 className="mt-3 text-4xl font-medium tracking-tight md:text-6xl">{content.ui.catalogueTitle.replace(/\.$/, "")}<span className="font-serif italic">.</span></h2></div><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{content.catalogueSpec}</p></Reveal>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><div className="flex flex-wrap gap-2" role="group" aria-label="Filter mockups by category">{categories.map((category) => <button key={category} type="button" onClick={() => { setActiveCategory(category); setActiveTheme("All"); setActiveCollection("All"); }} aria-pressed={activeCategory === category} className={`filter-pill ${activeCategory === category && activeTheme === "All" ? "is-active" : ""}`}>{category}</button>)}</div>{(activeTheme !== "All" || activeCollection !== "All") && <button type="button" className="text-xs underline underline-offset-4" onClick={() => { setActiveTheme("All"); setActiveCollection("All"); setActiveCategory("All"); }}>{content.ui.clearFilters}</button>}</div>
         <div className="mb-8 flex flex-wrap gap-2">{themes.map((theme) => <button key={theme.name} type="button" onClick={() => { setActiveTheme(activeTheme === theme.name ? "All" : theme.name); setActiveCategory("All"); setActiveCollection("All"); }} className={`theme-chip ${activeTheme === theme.name ? "is-active" : ""}`}>{theme.name}</button>)}</div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{filteredScenes.map((s, i) => <article key={s.id} className="product-card group min-w-0"><a href="#studio" onClick={() => window.dispatchEvent(new CustomEvent("exhibi:select-scene", { detail: s.id }))} className="block"><div className="catalogue-image relative aspect-[4/5] overflow-hidden bg-muted"><img src={s.src} alt={s.title + " " + content.ui.productAltSuffix} loading="lazy" className="h-full w-full object-cover" /><span className="product-tag">{s.tag}</span><span className="catalogue-view">{content.ui.previewScene}</span></div></a><div className="mt-4 flex items-baseline justify-between gap-4"><h3 className="text-base font-medium">{String(scenes.findIndex((item) => item.id === s.id) + 1).padStart(2, "0")} / {s.title}</h3><span className={s.price === "Free" ? "font-serif text-lg italic" : "text-sm"}>{s.price}</span></div><p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{s.description}</p><p className="mt-3 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{s.dimensions} <span className="px-1.5">·</span> Layered PSD</p></article>)}</div>
