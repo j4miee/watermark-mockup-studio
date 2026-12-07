@@ -1,7 +1,7 @@
 import "./lib/error-capture";
 
 import handler from "@tanstack/react-start/server-entry";
-import { adminHtml } from "../server/utils/exhibi-admin";
+import { handleAdmin, handleMedia, type WorkerEnv } from "../server/utils/exhibi-admin";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
@@ -30,12 +30,14 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request) {
+  async fetch(request: Request, env: WorkerEnv) {
     try {
-      const url = new URL(request.url);
-      if (url.pathname === "/admin" && request.method === "GET") {
-        return new Response(adminHtml, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
-      }
+      const adminResponse = await handleAdmin(request, env);
+      if (adminResponse) return adminResponse;
+
+      const mediaResponse = await handleMedia(request, env);
+      if (mediaResponse) return mediaResponse;
+
       const response = await handler.fetch(request);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
