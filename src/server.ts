@@ -139,11 +139,11 @@ logout.addEventListener("click",async()=>{try{await api("/api/admin/logout",{met
 </script>
 </body></html>`;
 
-async function handleAdmin(request: Request, env: WorkerEnv): Promise<Response | null> {
+async function handleAdmin(request: Request, env: WorkerEnv | undefined): Promise<Response | null> {
   const url = new URL(request.url);
-  const password = env.EXHIBI_ADMIN_PASSWORD;
-  const sessionSecret = env.EXHIBI_SESSION_SECRET;
-  const bucket = env.EXHIBI_ASSETS;
+  const password = env?.EXHIBI_ADMIN_PASSWORD;
+  const sessionSecret = env?.EXHIBI_SESSION_SECRET;
+  const bucket = env?.EXHIBI_ASSETS;
 
   if (url.pathname === "/admin" && request.method === "GET") {
     return new Response(adminHtml, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
@@ -194,13 +194,13 @@ async function handleAdmin(request: Request, env: WorkerEnv): Promise<Response |
   return json({ error: "Not found." }, 404);
 }
 
-async function handleMedia(request: Request, env: WorkerEnv): Promise<Response | null> {
+async function handleMedia(request: Request, env: WorkerEnv | undefined): Promise<Response | null> {
   const url = new URL(request.url);
   const match = url.pathname.match(/^\/media\/scenes\/([a-z]+)(?:\.jpg)?$/);
   if (!match || request.method !== "GET" && request.method !== "HEAD") return null;
   const id = match[1];
   if (!id || !isImageId(id)) return new Response("Not found", { status: 404 });
-  const object = await env.EXHIBI_ASSETS?.get("scenes/" + id);
+  const object = await env?.EXHIBI_ASSETS?.get("scenes/" + id);
   if (!object) return Response.redirect(new URL("/scenes/" + id + ".jpg", request.url), 302);
   const headers = new Headers();
   object.writeHttpMetadata(headers);
@@ -235,7 +235,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv, ctx: unknown) {
+  async fetch(request: Request, env: WorkerEnv | undefined, ctx: unknown) {
     try {
       const adminResponse = await handleAdmin(request, env);
       if (adminResponse) return adminResponse;
