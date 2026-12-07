@@ -115,8 +115,10 @@ function Index() {
 
       <section id="top" className="hero-section relative flex min-h-[92svh] flex-col justify-end overflow-hidden px-6 pb-12 pt-32 md:min-h-screen md:px-10 md:pb-16">
         {content.hero?.mode === "carousel" && heroSlides.length > 0 ? (
-          <div className="absolute inset-0" aria-label="Homepage image carousel">
-            <img key={heroSlideIndex} src={heroSlides[heroSlideIndex % heroSlides.length].src} alt={heroSlides[heroSlideIndex % heroSlides.length].alt || "Exhibi featured mockup"} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 overflow-hidden" aria-label="Homepage image carousel">
+            <div className="flex h-full transition-transform duration-700 ease-in-out" style={{ width: `${heroSlides.length * 100}%`, transform: `translateX(-${heroSlideIndex * 100 / heroSlides.length}%)` }}>
+              {heroSlides.map((slide, index) => <img key={slide.src} src={slide.src} alt={slide.alt || "Exhibi featured mockup"} fetchPriority={index === 0 ? "high" : "auto"} className="h-full shrink-0 object-cover" style={{ width: `${100 / heroSlides.length}%` }} />)}
+            </div>
           </div>
         ) : (
           <div className="hero-image-grid" aria-hidden="true"><img src="/media/scenes/cup.jpg" alt="" fetchPriority="high" /><img src="/media/scenes/cards.jpg" alt="" /><img src="/media/scenes/poster.jpg" alt="" /></div>
