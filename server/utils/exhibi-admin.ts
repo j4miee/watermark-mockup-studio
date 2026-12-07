@@ -95,7 +95,8 @@ button:disabled{opacity:.45;cursor:wait}.actions{display:flex;align-items:center
 .editor-section{margin-top:56px;padding-top:34px;border-top:1px solid var(--line)}
 .editor-section h2{font-family:Georgia,serif;font-size:38px;font-weight:400;margin:8px 0 12px}
 .editor-intro{font-size:13px;color:var(--muted);line-height:1.6;max-width:620px;margin-bottom:24px}
-.editor-group{margin:24px 0;padding:18px;background:white;border:1px solid var(--line)}
+.editor-group{margin:12px 0;padding:16px;background:white;border:1px solid var(--line)}
+.editor-nav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}.editor-nav a{padding:9px 13px;border:1px solid var(--line);background:white;color:var(--ink);font-size:11px;text-decoration:none}.admin-panel{margin:28px 0;padding:24px;background:#fbfaf7;border:1px solid var(--line)}.admin-panel h2{font:400 30px Georgia,serif;margin:5px 0 10px}.admin-panel>p{font-size:12px;line-height:1.6;color:var(--muted);max-width:650px}.editor-group details,.content-section{margin:10px 0;background:#fff;border:1px solid var(--line)}.content-section>summary{padding:16px 18px;cursor:pointer;font-size:13px;font-weight:600}.content-section-body{padding:0 18px 18px}.hero-slide{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}.hero-slide img{width:150px;height:76px;object-fit:cover}.hero-slide button{margin-left:auto}.subtle{color:var(--muted);font-size:11px}
 .editor-group h3{font-size:14px;font-weight:600;margin:0 0 14px}
 .editor-field{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:14px;align-items:start;margin:12px 0}
 .editor-field label{margin:8px 0 0;font-size:12px;color:var(--ink)}
@@ -114,13 +115,13 @@ button:disabled{opacity:.45;cursor:wait}.actions{display:flex;align-items:center
 <main id="app" hidden>
 <p class="eyebrow">Exhibi / Site assets</p><h1>Image manager.</h1>
 <p class="intro">Replace a scene and it updates everywhere that image appears across the storefront. Use a high-quality JPG, PNG or WebP up to 15 MB.</p>
-<div class="grid" id="grid"></div>
-<section class="editor-section" id="copyEditor">
-<p class="eyebrow">Storefront / Content</p><h2>Edit website copy.</h2>
-<p class="editor-intro">Edit product names, descriptions, prices, navigation, headings and other saved storefront text here. Changes are saved to Cloudflare R2 and appear on the live site after refresh.</p>
-<div id="contentFields"></div>
-<div class="editor-actions"><button id="saveContent" type="button">Save website copy</button><span class="editor-status" id="contentStatus"></span></div>
-</section>
+<nav class="editor-nav"><a href="#heroPanel">Hero banner</a><a href="#mockupPanel">Mockup imagery</a><a href="#copyEditor">Website content</a></nav>
+<section class="admin-panel" id="heroPanel"><p class="eyebrow">01 / Homepage</p><h2>Hero banner</h2><p>Keep the current three-image composition, or replace it with full-width artwork. Upload one image for a static banner or several to create an automatic carousel.</p>
+<label for="heroMode">Banner layout</label><select id="heroMode"><option value="trio">Original trio of mockup images</option><option value="carousel">Full-width image or carousel</option></select>
+<div id="heroUploadArea"><label for="heroFiles">Upload full-width images</label><input id="heroFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><p class="subtle">Use landscape images with a wide crop. Multiple images rotate automatically.</p><div id="heroSlides"></div></div>
+<div class="editor-actions"><button id="saveHero" type="button">Save hero banner</button><span class="editor-status" id="heroStatus"></span></div></section>
+<section class="admin-panel" id="mockupPanel"><p class="eyebrow">02 / Catalogue assets</p><h2>Mockup imagery</h2><p>These images are used by the individual mockups in the catalogue and preview studio. Replacing one updates its connected placements.</p><div class="grid" id="grid"></div></section>
+<section class="editor-section" id="copyEditor"><p class="eyebrow">03 / Storefront</p><h2>Edit website content.</h2><p class="editor-intro">Content is grouped by the part of the site it belongs to. Open a section to edit its text and save your changes.</p><div id="contentFields"></div><div class="editor-actions"><button id="saveContent" type="button">Save website content</button><span class="editor-status" id="contentStatus"></span></div></section>
 <div class="note">Images are stored in your private Cloudflare R2 bucket. The original files in the GitHub repository remain untouched as a fallback.</div>
 </main>
 <script>
@@ -132,6 +133,7 @@ function render(){grid.innerHTML=ids.map(([id,name])=>'<article class="card"><di
 ids.forEach(([id])=>{document.getElementById("upload-"+id).addEventListener("click",()=>upload(id))})}
 let siteContent=null;
 const contentFields=document.getElementById("contentFields");
+const heroFiles=document.getElementById("heroFiles"),heroSlides=document.getElementById("heroSlides"),heroMode=document.getElementById("heroMode");
 function humanize(key){return key.replace(/([A-Z])/g," $1").replace(/^./,c=>c.toUpperCase())}
 function setPath(object,path,value){let target=object;for(let i=0;i<path.length-1;i++)target=target[path[i]];target[path[path.length-1]]=value}
 function renderContentFields(value,path=[]){
@@ -154,9 +156,13 @@ function renderContentFields(value,path=[]){
   input.addEventListener("input",()=>setPath(siteContent,path,input.value));
   field.append(label,input);return field;
 }
+function renderHeroSlides(){heroSlides.replaceChildren();(siteContent?.hero?.slides||[]).forEach((slide,index)=>{const row=document.createElement("div");row.className="hero-slide";const img=document.createElement("img");img.src=slide.src;img.alt=slide.alt||"";const label=document.createElement("span");label.textContent="Slide "+(index+1);const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.addEventListener("click",()=>{siteContent.hero.slides.splice(index,1);renderHeroSlides()});row.append(img,label,remove);heroSlides.append(row)});}
+heroMode.addEventListener("change",()=>{document.getElementById("heroUploadArea").hidden=heroMode.value!=="carousel"});
+heroFiles.addEventListener("change",async()=>{const files=[...(heroFiles.files||[])];const status=document.getElementById("heroStatus");for(const file of files){const form=new FormData();form.append("file",file);status.textContent="Uploading "+file.name+"…";try{const result=await api("/api/admin/hero-images",{method:"POST",body:form});siteContent.hero.slides.push({src:result.src,alt:file.name.replace(/\\.[^.]+$/,"")});}catch(error){status.textContent=error.message;return}}heroFiles.value="";renderHeroSlides();status.textContent="Images uploaded. Save the hero banner to publish them.";});
+document.getElementById("saveHero").addEventListener("click",async()=>{const button=document.getElementById("saveHero"),status=document.getElementById("heroStatus");button.disabled=true;status.textContent="Saving…";siteContent.hero.mode=heroMode.value;try{await api("/api/admin/content",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(siteContent)});status.textContent="Hero settings saved."}catch(error){status.textContent=error.message}finally{button.disabled=false}});
 async function loadContent(){
   const status=document.getElementById("contentStatus");status.textContent="Loading saved copy…";
-  try{siteContent=await api("/api/admin/content");contentFields.replaceChildren(renderContentFields(siteContent));status.textContent="";}catch(error){status.textContent=error.message}
+  try{siteContent=await api("/api/admin/content");const groups=Object.entries(siteContent).filter(([key])=>key!=="hero").map(([key,value],index)=>{const details=document.createElement("details");details.className="content-section";details.open=["products","collections","themes"].includes(key);const summary=document.createElement("summary");summary.textContent=({products:"Mockup products",collections:"Homepage collections",themes:"Browse themes",ui:"Navigation and interface labels",studioTool:"Preview studio labels"})[key]||humanize(key);const body=document.createElement("div");body.className="content-section-body";body.append(renderContentFields(value,[key]));details.append(summary,body);return details});contentFields.replaceChildren(...groups);heroMode.value=siteContent.hero?.mode||"trio";document.getElementById("heroUploadArea").hidden=heroMode.value!=="carousel";renderHeroSlides();status.textContent="";}catch(error){status.textContent=error.message}
 }
 document.getElementById("saveContent").addEventListener("click",async()=>{
   const button=document.getElementById("saveContent"),status=document.getElementById("contentStatus");
