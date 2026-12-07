@@ -150,7 +150,7 @@ function renderContentFields(value,path=[]){
   if(typeof value!=="string")return document.createDocumentFragment();
   const field=document.createElement("div");field.className="editor-field";
   const label=document.createElement("label");label.textContent=path.map(part=>typeof part==="number"?"#"+(part+1):humanize(String(part))).join(" / ");
-  const input=document.createElement("textarea");input.rows=Math.min(5,Math.max(2,Math.ceil(value.length/85)));input.value=value;
+  const input=document.createElement("textarea");input.rows=Math.min(5,Math.max(2,Math.ceil(value.length/85)));input.value=value;const protectedField=["id","src","image"].includes(String(path[path.length-1]))||path.includes("products")&&typeof path[path.length-1]==="number";input.disabled=protectedField;if(protectedField){input.title="System reference, not editable";label.textContent+=" (locked)";}
   input.addEventListener("input",()=>setPath(siteContent,path,input.value));
   field.append(label,input);return field;
 }
@@ -224,7 +224,7 @@ export async function handleAdmin(request: Request, env: WorkerEnv | undefined):
     if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) return json({ error: "Content must be a JSON object." }, 400);
     const serialized = JSON.stringify(submitted);
     if (serialized.length > 256 * 1024) return json({ error: "Content document is too large." }, 413);
-    await bucket.put("content/site.json", new TextEncoder().encode(serialized).buffer, {
+    await bucket.put("content/site.json", new TextEncoder().encode(serialized).buffer as ArrayBuffer, {
       httpMetadata: { contentType: "application/json; charset=utf-8", cacheControl: "no-store" },
     });
     return json({ ok: true }, 200, { "cache-control": "no-store" });
