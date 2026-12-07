@@ -177,7 +177,7 @@ async function handleAdmin(request: Request, env: WorkerEnv): Promise<Response |
   const uploadMatch = url.pathname.match(/^\/api\/admin\/images\/([a-z]+)$/);
   if (uploadMatch && request.method === "PUT") {
     const id = uploadMatch[1];
-    if (!isImageId(id)) return json({ error: "Unknown scene." }, 404);
+    if (!id || !isImageId(id)) return json({ error: "Unknown scene." }, 404);
     const declaredLength = Number(request.headers.get("content-length") ?? 0);
     if (declaredLength > MAX_IMAGE_BYTES + 1024 * 1024) return json({ error: "Image is too large. Maximum size is 15 MB." }, 413);
     let form: FormData;
@@ -199,7 +199,7 @@ async function handleMedia(request: Request, env: WorkerEnv): Promise<Response |
   const match = url.pathname.match(/^\/media\/scenes\/([a-z]+)(?:\.jpg)?$/);
   if (!match || request.method !== "GET" && request.method !== "HEAD") return null;
   const id = match[1];
-  if (!isImageId(id)) return new Response("Not found", { status: 404 });
+  if (!id || !isImageId(id)) return new Response("Not found", { status: 404 });
   const object = await env.EXHIBI_ASSETS?.get("scenes/" + id);
   if (!object) return Response.redirect(new URL("/scenes/" + id + ".jpg", request.url), 302);
   const headers = new Headers();
