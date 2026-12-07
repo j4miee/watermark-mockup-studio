@@ -1,6 +1,8 @@
 import "./lib/error-capture";
 
 import handler from "@tanstack/react-start/server-entry";
+import { handleAdmin, handleMedia } from "../server/utils/exhibi-admin";
+import type { WorkerEnv } from "../server/utils/exhibi-admin";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -30,11 +32,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request, opts: Parameters<typeof handler.fetch>[1]) {
+  async fetch(request: Request, env: WorkerEnv) {
     try {
-      // Cloudflare-specific admin and media routes are handled by Nitro route
-      // handlers, where request-scoped bindings are available on the event.
-      const response = await handler.fetch(request, opts);
+      // Cloudflare Workers passes bindings as the second fetch argument.
+      // Handle these endpoints here, before forwarding normal requests to TanStack Start.
+      const adminResponse = await handleAdmin(request, env);
+      if (adminResponse) return adminResponse;
+
+      const mediaResponse = await handleMedia(request, env);
+      if (mediaResponse) return mediaResponse;
+
+      const response = await handler.fetch(request);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);
