@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LogoStudio } from "@/components/LogoStudio";
 import { scenes } from "@/components/mockup-data";
 import siteContent from "../../content/site.json";
@@ -31,7 +31,7 @@ const themes = [
   { name: "Free resources", note: "A starting point, on us", tags: ["All"], freeOnly: true },
 ];
 
-function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = ref.current;
@@ -74,17 +74,17 @@ function Index() {
   const hero = content.heroTitle.split(" ");
   const categories = ["All", ...Array.from(new Set(contentScenes.map((scene) => scene.tag)))];
   const [activeCategory, setActiveCategory] = useState("All");
-  const [activeTheme, setActiveTheme] = useState("All");
+  const [activeTheme, setActiveTheme] = useState("All");\n  const [activeCollection, setActiveCollection] = useState("All");
   const [menuOpen, setMenuOpen] = useState(false);
   const filteredScenes = useMemo(() => {
-    let result = activeCategory === "All" ? contentScenes : contentScenes.filter((scene) => scene.tag === activeCategory);
+    let result = activeCategory === "All" ? contentScenes : contentScenes.filter((scene) => scene.tag === activeCategory);\n    if (activeCollection !== "All") {\n      const collection = collections.find((item) => item.id === activeCollection);\n      if (collection) result = result.filter((scene) => collection.products.includes(scene.id));\n    }
     if (activeTheme !== "All") {
       const theme = themes.find((item) => item.name === activeTheme);
       if (theme?.freeOnly) result = result.filter((scene) => scene.price === "Free");
       else if (theme) result = result.filter((scene) => theme.tags.includes(scene.tag));
     }
     return result;
-  }, [activeCategory, activeTheme, contentScenes]);
+  }, [activeCategory, activeTheme, activeCollection, contentScenes]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -123,7 +123,7 @@ function Index() {
         </Reveal>
         <div className="grid gap-4 md:grid-cols-3">
           {collections.map((collection, i) => <Reveal key={collection.id} className={`collection-card group ${i === 1 ? "collection-card-offset" : ""}`}>
-            <a href="#catalogue" onClick={() => { setActiveCategory("All"); setActiveTheme("All"); }} className="block">
+            <a href="#catalogue" onClick={() => { setActiveCategory("All"); setActiveTheme("All"); setActiveCollection(collection.id); }} className="block">
               <div className="collection-image relative aspect-[4/5] overflow-hidden"><img src={collection.image} alt={collection.title} loading="lazy" /><span className="collection-number">{collection.number} / COLLECTION</span><span className="collection-arrow">↗</span></div>
               <div className="flex items-start justify-between gap-4 pt-4"><div><h3 className="text-2xl font-medium tracking-tight">{collection.title}</h3><p className="mt-1 text-xs text-muted-foreground">{collection.subtitle}</p></div><span className="pt-1 text-xs text-muted-foreground">{collection.products.length} scenes</span></div>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">{collection.description}</p>
@@ -138,9 +138,9 @@ function Index() {
       </section>
 
       <section id="catalogue" className="scroll-mt-20 px-6 py-24 md:px-10 md:py-32">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-5"><div><p className="section-kicker">{activeTheme === "All" ? "The full edit / 03" : `Theme / ${activeTheme}`}</p><h2 className="mt-3 text-4xl font-medium tracking-tight md:text-6xl">The mockup library<span className="font-serif italic">.</span></h2></div><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{content.catalogueSpec}</p></Reveal>
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><div className="flex flex-wrap gap-2" role="group" aria-label="Filter mockups by category">{categories.map((category) => <button key={category} type="button" onClick={() => { setActiveCategory(category); setActiveTheme("All"); }} aria-pressed={activeCategory === category} className={`filter-pill ${activeCategory === category && activeTheme === "All" ? "is-active" : ""}`}>{category}</button>)}</div>{activeTheme !== "All" && <button type="button" className="text-xs underline underline-offset-4" onClick={() => setActiveTheme("All")}>Clear theme ×</button>}</div>
-        <div className="mb-8 flex flex-wrap gap-2">{themes.map((theme) => <button key={theme.name} type="button" onClick={() => { setActiveTheme(activeTheme === theme.name ? "All" : theme.name); setActiveCategory("All"); }} className={`theme-chip ${activeTheme === theme.name ? "is-active" : ""}`}>{theme.name}</button>)}</div>
+        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-border pb-5"><div><p className="section-kicker">{activeCollection !== "All" ? `Collection / ${collections.find((item) => item.id === activeCollection)?.title}` : activeTheme === "All" ? "The full edit / 03" : `Theme / ${activeTheme}`}</p><h2 className="mt-3 text-4xl font-medium tracking-tight md:text-6xl">The mockup library<span className="font-serif italic">.</span></h2></div><p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">{content.catalogueSpec}</p></Reveal>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4"><div className="flex flex-wrap gap-2" role="group" aria-label="Filter mockups by category">{categories.map((category) => <button key={category} type="button" onClick={() => { setActiveCategory(category); setActiveTheme("All"); setActiveCollection("All"); }} aria-pressed={activeCategory === category} className={`filter-pill ${activeCategory === category && activeTheme === "All" ? "is-active" : ""}`}>{category}</button>)}</div>{(activeTheme !== "All" || activeCollection !== "All") && <button type="button" className="text-xs underline underline-offset-4" onClick={() => { setActiveTheme("All"); setActiveCollection("All"); setActiveCategory("All"); }}>Clear filters ×</button>}</div>
+        <div className="mb-8 flex flex-wrap gap-2">{themes.map((theme) => <button key={theme.name} type="button" onClick={() => { setActiveTheme(activeTheme === theme.name ? "All" : theme.name); setActiveCategory("All"); setActiveCollection("All"); }} className={`theme-chip ${activeTheme === theme.name ? "is-active" : ""}`}>{theme.name}</button>)}</div>
         <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{filteredScenes.map((s, i) => <article key={s.id} className="product-card group min-w-0"><a href="#studio" onClick={() => window.dispatchEvent(new CustomEvent("exhibi:select-scene", { detail: s.id }))} className="block"><div className="catalogue-image relative aspect-[4/5] overflow-hidden bg-muted"><img src={s.src} alt={s.title + " art-directed PSD mockup"} loading="lazy" className="h-full w-full object-cover" /><span className="product-tag">{s.tag}</span><span className="catalogue-view">Preview scene ↗</span></div></a><div className="mt-4 flex items-baseline justify-between gap-4"><h3 className="text-base font-medium">{String(scenes.findIndex((item) => item.id === s.id) + 1).padStart(2, "0")} / {s.title}</h3><span className={s.price === "Free" ? "font-serif text-lg italic" : "text-sm"}>{s.price}</span></div><p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{s.description}</p><p className="mt-3 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{s.dimensions} <span className="px-1.5">·</span> Layered PSD</p></article>)}</div>
         <p className="mt-10 border-t border-border pt-5 text-xs text-muted-foreground">Showing {filteredScenes.length} of {contentScenes.length} scenes. {content.catalogueFooter}</p>
       </section>
