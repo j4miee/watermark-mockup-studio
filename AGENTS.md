@@ -1,33 +1,21 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Exhibi project instructions
 
-## What Lovable manages
+## Project
+Exhibi is an art-directed mockup catalogue and browser-based logo preview, built with React 19, TanStack Start, Vite, TypeScript and Tailwind CSS.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+## Working rules
+- Treat this repository as the source of truth. Make changes in code and commit them to a feature branch; do not edit production directly unless explicitly requested.
+- Preserve the existing visual direction: editorial, restrained, tactile, hospitality-led photography and considered typography.
+- Keep mockup scene assets in `public/scenes/` and scene metadata in `src/components/mockup-data.ts`.
+- Keep editable site copy in `content/site.json`; update the relevant components when adding or changing content fields.
+- Never commit credentials, API tokens, environment files, or private keys. Use the hosting provider's secret settings.
+- Do not commit generated build output, dependency folders, or local environment files.
+- Before proposing a merge to production, run the project build and relevant tests where tooling is available. Report clearly if they were not run.
+- Do not force-push, rewrite published history, or delete production assets without checking references.
+- The browser logo preview must remain watermarked in both the on-screen preview and exported preview image. It is not a downloadable layered PSD.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
-
-- Logo preview watermark is applied both on screen and in the downloaded canvas (src/components/LogoStudio.tsx); why: previews must never yield a clean file.
-- Netlify deploys: vite.config.ts swaps Nitro for @netlify/vite-plugin-tanstack-start only when NETLIFY=true (or DEPLOY_TARGET=netlify); why: Lovable publishing still needs its Cloudflare target.
+## Development
+- Install dependencies with `bun install`.
+- Start locally with `bun run dev`.
+- Build with `bun run build`.
+- Run tests with `bun run test`.

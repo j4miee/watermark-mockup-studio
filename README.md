@@ -1,26 +1,39 @@
-# Watermark Mockup Studio
+# Exhibi
 
-Please build a clean website for art directed PSD mockups for designers and creative studios. There should be an option to mockup the logo in browser but it should be watermarked, I love the design of https://miramockup.com/ so please take heavy inspiration from that for the style and animations
+Art-directed mockups for independent designers and creative studios.
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack
+- React 19
+- TanStack Start
+- Vite
+- TypeScript
+- Tailwind CSS
+- Bun
 
-**Live app**: https://watermark-mockup-studio.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7e0165f6-0d49-4fd8-b478-da683525942b).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Project structure
+- `src/routes/`: application routes
+- `src/components/`: reusable UI and the browser logo preview
+- `src/components/mockup-data.ts`: catalogue scene definitions and image paths
+- `public/scenes/`: mockup photography used by the site
+- `content/site.json`: homepage copy, catalogue descriptions and licence text
+- `src/styles.css`: global styles and design system
 
 ## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requires Bun and a supported Node.js version.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+## Validation
+```sh
+bun run build
+bun run test
+```
+
+## Editing with Codex
+Use the repository root as the working directory. Keep changes focused, preserve the established art direction, and update `content/site.json` for copy changes and `src/components/mockup-data.ts` for catalogue scene changes. Add image assets under `public/scenes/` and verify that referenced paths exist.
+
+## Important
+The in-browser logo tool is a watermarked visual preview only. It does not create or deliver the layered PSD product files. Never place secrets or access tokens in source control.
