@@ -236,6 +236,20 @@ export async function handleAdmin(request: Request, env: WorkerEnv | undefined):
     return json({ ok: true }, 200, { "cache-control": "no-store" });
   }
 
+  if (url.pathname === "/api/admin/hero-images" && request.method === "POST") {
+    let form: FormData;
+    try { form = await request.formData(); } catch { return json({ error: "Could not read the uploaded file." }, 400); }
+    const file = form.get("file");
+    if (!(file instanceof File)) return json({ error: "Choose an image to upload." }, 400);
+    if (file.size > MAX_IMAGE_BYTES) return json({ error: "Image is too large. Maximum size is 15 MB." }, 413);
+    const extensions: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+    const extension = extensions[file.type];
+    if (!extension) return json({ error: "Use a JPG, PNG or WebP image." }, 415);
+    const id = crypto.randomUUID();
+    await bucket.put("hero/" + id + "." + extension, await file.arrayBuffer(), { httpMetadata: { contentType: file.type, cacheControl: "public, max-age=300" } });
+    return json({ ok: true, src: "/media/hero/" + id + "." + extension }, 200, { "cache-control": "no-store" });
+  }
+
   if (url.pathname === "/api/admin/images" && request.method === "GET") {
     const listed = await bucket.list({ prefix: "scenes/", limit: 100 });
     const images = Object.fromEntries(IMAGE_IDS.map((id) => [id, listed.objects.some((object) => object.key === "scenes/" + id)]));
@@ -264,6 +278,17 @@ export async function handleAdmin(request: Request, env: WorkerEnv | undefined):
 
 export async function handleMedia(request: Request, env: WorkerEnv | undefined): Promise<Response | null> {
   const url = new URL(request.url);
+  const heroMatch = url.pathname.match(/^\/media\/hero\/([0-9a-f-]{36}\.(?:jpg|png|webp))$/);
+  if (heroMatch && (request.method === "GET" || request.method === "HEAD")) {
+    const object = await env?.EXHIBI_ASSETS?.get("hero/" + heroMatch[1]);
+    if (!object) return new Response("Not found", { status: 404 });
+    const headers = new Headers();
+    object.writeHttpMetadata(headers);
+    headers.set("etag", object.httpEtag);
+    headers.set("cache-control", "public, max-age=300");
+    headers.set("x-content-type-options", "nosniff");
+    return new Response(request.method === "HEAD" ? null : object.body, { headers });
+  }
   const match = url.pathname.match(/^\/media\/scenes\/([a-z]+)(?:\.jpg)?$/);
   if (!match || request.method !== "GET" && request.method !== "HEAD") return null;
   const id = match[1];
