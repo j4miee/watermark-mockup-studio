@@ -92,7 +92,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="site-nav fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 px-4 py-4 md:px-8">
-        <a href="#top" className="nav-wordmark font-serif text-2xl italic" aria-label="Exhibi home">Exhibi<span className="not-italic">.</span></a>
+        <a href="#top" className="nav-wordmark font-serif text-2xl italic" aria-label={`${content.brandName} home`}>{content.brandName}<span className="not-italic">.</span></a>
         <nav aria-label="Main navigation" className="nav-glass hidden items-center gap-1 rounded-full p-1 md:flex">
           <a href="#collections" className="nav-link">{content.ui.navCollections}</a>
           <a href="#themes" className="nav-link">{content.ui.navThemes}</a>
@@ -103,7 +103,7 @@ function Index() {
           <a href="#catalogue" className="nav-shop hidden rounded-full px-4 py-2 text-xs md:inline-flex">{content.ui.navExplore} <span>↗</span></a>
           <button type="button" className="nav-menu-button nav-glass rounded-full px-4 py-2 text-xs md:hidden" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? content.ui.navClose : content.ui.navMenu}</button>
         </div>
-        {menuOpen && <nav className="mobile-nav nav-glass absolute left-4 right-4 top-[72px] flex flex-col rounded-2xl p-3 md:hidden"><a onClick={() => setMenuOpen(false)} href="#collections">Collections ↗</a><a onClick={() => setMenuOpen(false)} href="#themes">Themes ↗</a><a onClick={() => setMenuOpen(false)} href="#catalogue">All mockups ↗</a><a onClick={() => setMenuOpen(false)} href="#studio">Preview studio ↗</a><a onClick={() => setMenuOpen(false)} href="#licence">{content.ui.navLicence} ↗</a></nav>}
+        {menuOpen && <nav className="mobile-nav nav-glass absolute left-4 right-4 top-[72px] flex flex-col rounded-2xl p-3 md:hidden"><a onClick={() => setMenuOpen(false)} href="#collections">{content.ui.navCollections} ↗</a><a onClick={() => setMenuOpen(false)} href="#themes">{content.ui.navThemes} ↗</a><a onClick={() => setMenuOpen(false)} href="#catalogue">{content.ui.navCatalogue} ↗</a><a onClick={() => setMenuOpen(false)} href="#studio">{content.ui.navStudio} ↗</a><a onClick={() => setMenuOpen(false)} href="#licence">{content.ui.navLicence} ↗</a></nav>}
       </header>
 
       <section id="top" className="hero-section relative flex min-h-[92svh] flex-col justify-end overflow-hidden px-6 pb-12 pt-32 md:min-h-screen md:px-10 md:pb-16">
