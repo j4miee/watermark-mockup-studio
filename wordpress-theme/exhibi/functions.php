@@ -151,3 +151,20 @@ add_action( 'woocommerce_before_shop_loop_item_title', 'exhibi_product_card_badg
 
 /** Use the WordPress media library and responsive image sizes throughout the theme. */
 add_filter( 'wp_lazy_loading_enabled', '__return_true' );
+
+/** Seed useful collection shells once when the theme is activated. */
+function exhibi_seed_collections() {
+	exhibi_register_collection_taxonomy();
+	$defaults = array(
+		'restaurant-hospitality' => array( 'Restaurant & Hospitality', 'A curated collection of mockups for restaurants, cafés, bars and independent hospitality brands.' ),
+		'coffee-packaging' => array( 'Coffee & Packaging', 'Packaging, cups and everyday objects for coffee and food brands.' ),
+		'print-paper' => array( 'Print & Paper', 'Menus, posters, stationery and tactile printed matter.' ),
+		'retail-lifestyle' => array( 'Retail & Lifestyle', 'Objects, apparel and retail scenes for independent labels.' ),
+	);
+	foreach ( $defaults as $slug => $term ) {
+		if ( ! term_exists( $slug, 'product_collection' ) ) {
+			wp_insert_term( $term[0], 'product_collection', array( 'slug' => $slug, 'description' => $term[1] ) );
+		}
+	}
+}
+add_action( 'after_switch_theme', 'exhibi_seed_collections' );
