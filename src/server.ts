@@ -1,11 +1,10 @@
 import "./lib/error-capture";
 
+import handler from "@tanstack/react-start/server-entry";
+import { env as cloudflareEnv } from "cloudflare:workers";
+
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
-
-type ServerEntry = {
-  fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
-};
 
 type R2BucketLike = {
   get: (key: string) => Promise<{ body: ReadableStream; httpEtag: string; writeHttpMetadata: (headers: Headers) => void } | null>;
@@ -24,17 +23,6 @@ type ImageId = (typeof IMAGE_IDS)[number];
 const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 const SESSION_COOKIE = "exhibi_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
-
-let serverEntryPromise: Promise<ServerEntry> | undefined;
-
-async function getServerEntry(): Promise<ServerEntry> {
-  if (!serverEntryPromise) {
-    serverEntryPromise = import("@tanstack/react-start/server-entry").then(
-      (m) => (m.default ?? m) as ServerEntry,
-    );
-  }
-  return serverEntryPromise;
-}
 
 function json(data: unknown, status = 200, headers?: HeadersInit) {
   return new Response(JSON.stringify(data), {
@@ -235,14 +223,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv | undefined, ctx: unknown) {
+  async fetch(request: Request, opts: Parameters<typeof handler.fetch>[1]) {
     try {
-      const adminResponse = await handleAdmin(request, env);
+      // TanStack Start's custom entry receives Start request options, not the
+      // Cloudflare Worker env as its second argument. Read bindings from the
+      // Workers runtime module instead.
+      const workerEnv = cloudflareEnv as WorkerEnv;
+      const adminResponse = await handleAdmin(request, workerEnv);
       if (adminResponse) return adminResponse;
-      const mediaResponse = await handleMedia(request, env);
+      const mediaResponse = await handleMedia(request, workerEnv);
       if (mediaResponse) return mediaResponse;
-      const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      const response = await handler.fetch(request, opts);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);
