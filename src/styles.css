@@ -257,3 +257,9 @@
   .hero-scroll { animation: none; }
   .product-card { animation: none; }
 }
+
+
+/* Footer wordmark replaces the fixed top-left logo with a quieter editorial sign-off. */
+.footer-wordmark { font-size: clamp(6rem, 22vw, 22rem); }
+.footer-wordmark:hover { opacity: .72; }
+@media (max-width: 767px) { .footer-wordmark { margin-top: 4rem; font-size: clamp(5.5rem, 25vw, 11rem); } }

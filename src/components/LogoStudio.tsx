@@ -75,7 +75,7 @@ export function LogoStudio({ copy, products }: { copy: Record<string, string>; p
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.75fr)] lg:gap-12">
       <div className="relative aspect-square select-none overflow-hidden bg-[#e5e2dc]" onContextMenu={(event) => event.preventDefault()} data-testid="studio-canvas">
-        <img src={scene.src} alt={`${scene.title} mockup scene`} className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img src={scene.src} alt={`${products.find((product) => product.id === scene.id)?.title ?? scene.title} mockup scene`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
         {logo && (
           <img src={logo} alt="Your uploaded logo preview" draggable={false} className="absolute mix-blend-multiply transition-all duration-300"
             style={{ left: `${scene.x}%`, top: `${scene.y}%`, width: `${scene.w * scale}%`, opacity: opacity / 100, transform: "translate(-50%,-50%)" }} />
@@ -109,7 +109,7 @@ export function LogoStudio({ copy, products }: { copy: Record<string, string>; p
           <p className="text-[10px] uppercase tracking-[0.2em] text-[#77756f]">{copy.chooseScene}</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {scenes.map((item) => (
-              <button type="button" key={item.id} onClick={() => setScene(item)} aria-label={products.find((product) => product.id === item.id)?.title ?? item.title} aria-pressed={item.id === scene.id}
+              <button type="button" key={item.id} onClick={() => setScene(item)} aria-label={products.find((product) => product.id === item.id)?.title ?? item.title} title={products.find((product) => product.id === item.id)?.title ?? item.title} aria-pressed={item.id === scene.id}
                 className={`group relative aspect-square overflow-hidden transition ${item.id === scene.id ? "ring-2 ring-[#171715] ring-offset-2 ring-offset-[#f0efec]" : "opacity-65 hover:opacity-100"}`}>
                 <img src={item.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
               </button>
