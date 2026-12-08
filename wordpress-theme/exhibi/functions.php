@@ -35,8 +35,16 @@ function exhibi_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'exhibi_assets' );
 
-/** A separate collection taxonomy lets one product appear in more than one curated edit. */
+/** Register the collection taxonomy only after WooCommerce has registered products. */
 function exhibi_register_collection_taxonomy() {
+	if ( ! post_type_exists( 'product' ) ) {
+		return;
+	}
+
+	if ( taxonomy_exists( 'product_collection' ) ) {
+		return;
+	}
+
 	register_taxonomy( 'product_collection', array( 'product' ), array(
 		'labels' => array(
 			'name' => __( 'Collections', 'exhibi' ),
@@ -55,7 +63,7 @@ function exhibi_register_collection_taxonomy() {
 		'rewrite' => array( 'slug' => 'collection' ),
 	) );
 }
-add_action( 'init', 'exhibi_register_collection_taxonomy' );
+add_action( 'init', 'exhibi_register_collection_taxonomy', 20 );
 
 /** Collection cover image, managed from the collection edit screen. */
 function exhibi_collection_add_fields() { ?>
@@ -152,19 +160,23 @@ add_action( 'woocommerce_before_shop_loop_item_title', 'exhibi_product_card_badg
 /** Use the WordPress media library and responsive image sizes throughout the theme. */
 add_filter( 'wp_lazy_loading_enabled', '__return_true' );
 
-/** Seed useful collection shells once when the theme is activated. */
+/** Seed starter collections only when WooCommerce is active and the taxonomy exists. */
 function exhibi_seed_collections() {
-	exhibi_register_collection_taxonomy();
+	if ( ! taxonomy_exists( 'product_collection' ) ) {
+		return;
+	}
+
 	$defaults = array(
 		'restaurant-hospitality' => array( 'Restaurant & Hospitality', 'A curated collection of mockups for restaurants, cafés, bars and independent hospitality brands.' ),
 		'coffee-packaging' => array( 'Coffee & Packaging', 'Packaging, cups and everyday objects for coffee and food brands.' ),
 		'print-paper' => array( 'Print & Paper', 'Menus, posters, stationery and tactile printed matter.' ),
 		'retail-lifestyle' => array( 'Retail & Lifestyle', 'Objects, apparel and retail scenes for independent labels.' ),
 	);
+
 	foreach ( $defaults as $slug => $term ) {
 		if ( ! term_exists( $slug, 'product_collection' ) ) {
 			wp_insert_term( $term[0], 'product_collection', array( 'slug' => $slug, 'description' => $term[1] ) );
 		}
 	}
 }
-add_action( 'after_switch_theme', 'exhibi_seed_collections' );
+add_action( 'init', 'exhibi_seed_collections', 21 );
