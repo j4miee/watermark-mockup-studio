@@ -6,13 +6,13 @@ A custom editorial storefront theme for Exhibi. The theme is intentionally separ
 
 - WordPress 6.4+
 - PHP 8.0+
-- WooCommerce (required for product catalogue, individual product pages, cart, checkout and digital downloads)
+- WooCommerce (optional when activating the theme; required for the product catalogue, collection pages, individual product pages, cart, checkout and digital downloads)
 
 ## Install
 
-1. In WordPress, install and activate WooCommerce.
-2. Go to **Appearance → Themes → Add New → Upload Theme** and upload the `exhibi` theme ZIP.
-3. Activate Exhibi.
+1. Go to **Appearance → Themes → Add New → Upload Theme** and upload the `exhibi` theme ZIP.
+2. Activate Exhibi. It can be activated before WooCommerce is installed.
+3. Install and activate WooCommerce from **Plugins → Add Plugin** when you are ready to add products and selling functionality.
 4. Go to **Settings → Permalinks** and click Save once to refresh collection URLs.
 5. Create navigation menus under **Appearance → Menus** and assign Primary navigation / Footer navigation.
 
