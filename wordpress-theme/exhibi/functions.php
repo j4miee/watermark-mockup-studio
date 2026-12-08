@@ -107,23 +107,53 @@ function exhibi_admin_media( $hook ) {
 	$screen = get_current_screen();
 	if ( ! $screen || 'product_collection' !== $screen->taxonomy ) return;
 	wp_enqueue_media();
-	wp_add_inline_script( 'jquery-core', "
-		jQuery(function($){
-			let frame;
-			$('.exhibi-select-collection-image').on('click', function(e){
-				e.preventDefault();
-				if(frame){frame.open();return;}
-				frame=wp.media({title:'Choose collection cover',button:{text:'Use image'},multiple:false});
-				frame.on('select',function(){
-					const item=frame.state().get('selection').first().toJSON();
-					$('#exhibi_collection_image').val(item.id);
-					$('#exhibi-collection-image-preview').html('<img src="'+item.url+'" style="max-width:320px;height:auto;display:block;margin-bottom:10px">');
-				});
-				frame.open();
-			});
-			$('.exhibi-remove-collection-image').on('click',function(e){e.preventDefault();$('#exhibi_collection_image').val('');$('#exhibi-collection-image-preview').empty();});
+	$script = <<<'JS'
+jQuery(function($) {
+	let frame;
+
+	$('.exhibi-select-collection-image').on('click', function(e) {
+		e.preventDefault();
+
+		if (frame) {
+			frame.open();
+			return;
+		}
+
+		frame = wp.media({
+			title: 'Choose collection cover',
+			button: { text: 'Use image' },
+			multiple: false
 		});
-	" );
+
+		frame.on('select', function() {
+			const item = frame.state().get('selection').first().toJSON();
+			$('#exhibi_collection_image').val(item.id);
+
+			const preview = $('<img>', {
+				src: item.url,
+				css: {
+					maxWidth: '320px',
+					height: 'auto',
+					display: 'block',
+					marginBottom: '10px'
+				}
+			});
+
+			$('#exhibi-collection-image-preview').empty().append(preview);
+		});
+
+		frame.open();
+	});
+
+	$('.exhibi-remove-collection-image').on('click', function(e) {
+		e.preventDefault();
+		$('#exhibi_collection_image').val('');
+		$('#exhibi-collection-image-preview').empty();
+	});
+});
+JS;
+
+	wp_add_inline_script( 'jquery-core', $script );
 }
 add_action( 'admin_enqueue_scripts', 'exhibi_admin_media' );
 
