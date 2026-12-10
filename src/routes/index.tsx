@@ -103,13 +103,13 @@ function Index() {
           <a href="#collections" className="nav-link">{content.ui.navCollections}</a>
           <a href="#themes" className="nav-link">{content.ui.navThemes}</a>
           <a href="#catalogue" className="nav-link">{content.ui.navCatalogue}</a>
-          <a href="#studio" className="nav-link">{content.ui.navStudio}</a>
+          <a href="/studio" className="nav-link">{content.ui.navStudio}</a>
         </nav>
         <div className="flex items-center gap-2">
           <a href="#catalogue" className="nav-shop hidden rounded-full px-4 py-2 text-xs md:inline-flex">{content.ui.navExplore} <span>↗</span></a>
           <button type="button" className="nav-menu-button nav-glass rounded-full px-4 py-2 text-xs md:hidden" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? content.ui.navClose : content.ui.navMenu}</button>
         </div>
-        {menuOpen && <nav className="mobile-nav nav-glass absolute left-4 right-4 top-[72px] flex flex-col rounded-2xl p-3 md:hidden"><a onClick={() => setMenuOpen(false)} href="#collections">{content.ui.navCollections} ↗</a><a onClick={() => setMenuOpen(false)} href="#themes">{content.ui.navThemes} ↗</a><a onClick={() => setMenuOpen(false)} href="#catalogue">{content.ui.navCatalogue} ↗</a><a onClick={() => setMenuOpen(false)} href="#studio">{content.ui.navStudio} ↗</a><a onClick={() => setMenuOpen(false)} href="#licence">{content.ui.navLicence} ↗</a></nav>}
+        {menuOpen && <nav className="mobile-nav nav-glass absolute left-4 right-4 top-[72px] flex flex-col rounded-2xl p-3 md:hidden"><a onClick={() => setMenuOpen(false)} href="#collections">{content.ui.navCollections} ↗</a><a onClick={() => setMenuOpen(false)} href="#themes">{content.ui.navThemes} ↗</a><a onClick={() => setMenuOpen(false)} href="#catalogue">{content.ui.navCatalogue} ↗</a><a onClick={() => setMenuOpen(false)} href="/studio">{content.ui.navStudio} ↗</a><a onClick={() => setMenuOpen(false)} href="#licence">{content.ui.navLicence} ↗</a></nav>}
       </header>
 
       <section id="top" className="hero-section relative flex min-h-[92svh] flex-col justify-end overflow-hidden px-6 pb-12 pt-32 md:min-h-screen md:px-10 md:pb-16">
@@ -162,7 +162,7 @@ function Index() {
         <p className="mt-10 border-t border-border pt-5 text-xs text-muted-foreground">{content.ui.showing} {filteredScenes.length} {content.ui.of} {contentScenes.length} {content.ui.scenesSuffix} {content.catalogueFooter}</p>
       </section>
 
-      <section id="studio" className="scroll-mt-20 bg-[#f0efec] px-6 py-20 text-[#171715] md:px-10 md:py-28"><div className="mb-12 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-end"><div><p className="section-kicker text-[#77756f]">{content.studioEyebrow}</p><h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">{content.studioTitle}</h2></div><p className="max-w-md text-sm leading-relaxed text-[#77756f]">{content.studioDescription}</p></div><LogoStudio copy={content.studioTool} products={content.products} /></section>
+      <section id="studio" className="scroll-mt-20 bg-[#f0efec] px-6 py-20 text-[#171715] md:px-10 md:py-28"><div className="mb-12 grid gap-6 md:grid-cols-[1.2fr_0.8fr] md:items-end"><div><p className="section-kicker text-[#77756f]">{content.studioEyebrow}</p><h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">{content.studioTitle}</h2></div><p className="max-w-md text-sm leading-relaxed text-[#77756f]">{content.studioDescription}</p></div><a href="/studio" className="mb-8 inline-flex items-center gap-3 rounded-full bg-[#171715] px-5 py-3 text-xs text-white transition hover:bg-black/75">Open Exhibi Studio <span aria-hidden="true">↗</span></a><LogoStudio copy={content.studioTool} products={content.products} /></section>
 
       <section id="licence" className="scroll-mt-20 px-6 py-24 md:px-10 md:py-32"><div className="mb-12 max-w-2xl"><p className="section-kicker">{content.licenceEyebrow}</p><h2 className="mt-4 text-4xl font-medium tracking-tight md:text-6xl">{content.licenceTitle}</h2></div><div className="grid gap-8 md:grid-cols-3">{[[content.freeTitle, content.freeDescription], [content.premiumTitle, content.premiumDescription], [content.studioLicenceTitle, content.studioLicenceDescription]].map(([title, description]) => <div key={title} className="border-t border-foreground pt-6"><h3 className="font-serif text-3xl italic">{title}</h3><p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{description}</p></div>)}</div><p className="mt-10 max-w-2xl text-xs leading-relaxed text-muted-foreground">{content.licenceDisclaimer}</p></section>
 
